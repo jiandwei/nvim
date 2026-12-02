@@ -209,6 +209,7 @@ If a terminal intercepts Ctrl+S for software flow control, run `stty -ixon` in t
 LuaSnip loads friendly-snippets and the custom files in `lua/snippets/`.
 Type a trigger, select the snippet using Tab / Shift-Tab, and accept it with
 Enter. Tab / Shift-Tab jump between placeholders when completion is closed.
+Ctrl+J expands a matching snippet directly or jumps to its next placeholder in insert/select mode.
 
 | Filetype | Custom triggers |
 | --- | --- |
@@ -222,7 +223,9 @@ Enter. Tab / Shift-Tab jump between placeholders when completion is closed.
 
 Quarto uses Treesitter to select the snippet filetype at the cursor; Python,
 R, Lua and YAML snippets are loaded for their embedded regions. Markdown and
-Quarto document snippets are available in prose. Edit the matching file under
+Quarto document snippets are available in prose, including when Treesitter reports
+`markdown_inline` or the parser is not ready. To test, type `qpy` on an empty
+prose line and press Ctrl+J, or choose the snippet in the completion menu. Edit the matching file under
 `lua/snippets/` to add more snippets. Quarto Lua fences are for editing/highlighting,
 not an independently configured execution engine.
 

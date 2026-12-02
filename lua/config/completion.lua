@@ -20,6 +20,7 @@ require('blink.cmp').setup {
 
   sources = {
     default = { 'lsp', 'path', 'snippets' },
+    providers = { snippets = { score_offset = 100 } },
   },
 
   snippets = { preset = 'luasnip' },

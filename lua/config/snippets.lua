@@ -11,7 +11,15 @@ local ft = require 'luasnip.extras.filetype_functions'
 ls.setup {
   ft_func = function()
     if vim.bo.filetype == 'quarto' then
-      return ft.from_pos_or_filetype()
+      local ok, fts = pcall(ft.from_pos_or_filetype)
+      if ok then
+        for _, lang in ipairs(fts) do
+          if vim.tbl_contains({ 'python', 'r', 'lua', 'yaml' }, lang) then
+            return { lang }
+          end
+        end
+      end
+      return { 'quarto' }
     end
     return ft.from_filetype()
   end,
@@ -22,6 +30,10 @@ ls.setup {
 }
 
 ls.filetype_extend('quarto', { 'markdown' })
+
+vim.keymap.set({ 'i', 's' }, '<C-j>', function()
+  if ls.expand_or_jumpable() then ls.expand_or_jump() end
+end, { silent = true, desc = 'Expand or jump snippet' })
 require('luasnip.loaders.from_vscode').lazy_load()
 require('luasnip.loaders.from_lua').lazy_load {
   paths = { vim.fn.stdpath('config') .. '/lua/snippets' },

@@ -32,7 +32,7 @@ require('render-markdown').setup {
     converter = { 'utftex', 'latex2text' },
     inline = true,
     block = true,
-    position = 'above',
+    position = 'replace',
     highlight = 'RenderMarkdownMath',
     top_pad = 0,
     bottom_pad = 0,

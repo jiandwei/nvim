@@ -3,6 +3,7 @@ local gh = require 'config.pack'
 vim.pack.add { gh 'MeanderingProgrammer/render-markdown.nvim' }
 
 require('render-markdown').setup {
+  enabled = true,
   file_types = { 'markdown', 'quarto', 'rmd' },
   render_modes = { 'n', 'c', 't' },
   debounce = 100,
@@ -37,12 +38,31 @@ require('render-markdown').setup {
     top_pad = 0,
     bottom_pad = 0,
   },
-  -- Keep citation text and document paths visible.
+  -- Keep citation text and document paths visible in Quarto and R Markdown.
   link = { enabled = false },
   -- Preserve YAML metadata and avoid concealing arbitrary document text.
   document = { enabled = false },
   -- Do not start another LSP for Markdown completion.
   completions = { lsp = { enabled = false } },
+  -- Ordinary Markdown can use a richer reading view without hiding
+  -- Quarto execution fences or citation paths in .qmd documents.
+  overrides = {
+    filetype = {
+      markdown = {
+        heading = { border = true, border_virtual = true },
+        code = {
+          conceal_delimiters = true,
+          border = 'thin',
+          language = true,
+          language_name = true,
+          language_info = true,
+        },
+        pipe_table = { grid = true },
+        link = { enabled = true },
+        checkbox = { enabled = true },
+      },
+    },
+  },
 }
 
 vim.api.nvim_create_autocmd('FileType', {

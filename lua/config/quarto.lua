@@ -41,21 +41,6 @@ local function preview_buffer(buf)
   if ok and vim.api.nvim_buf_is_valid(term) then return term end
 end
 
-local function preview_log(buf)
-  local term = preview_buffer(buf)
-  if not term then
-    vim.notify('No Quarto preview log. Start a preview first.', vim.log.levels.WARN)
-    return
-  end
-  local wins = vim.fn.win_findbuf(term)
-  if #wins > 0 then
-    vim.api.nvim_set_current_win(wins[1])
-  else
-    vim.cmd.split()
-    vim.api.nvim_win_set_buf(0, term)
-  end
-end
-
 -- Start the Quarto server without its Linux browser launcher, then hand
 -- the actual URL reported by the server to the Windows default browser.
 local function preview()
@@ -98,14 +83,14 @@ local function preview()
       end
     end
     if job <= 0 or vim.fn.jobwait({ job }, 0)[1] ~= -1 then
-      vim.notify('Quarto preview stopped before reporting a URL. See <leader>ql for the full log.', vim.log.levels.WARN)
+      vim.notify('Quarto preview stopped before reporting a URL.', vim.log.levels.WARN)
       return
     end
     attempts = attempts + 1
     if attempts < 1200 then
       vim.defer_fn(check_url, 250)
     else
-      vim.notify('Quarto preview URL not found yet. Check <leader>ql for the full log.', vim.log.levels.WARN)
+      vim.notify('Quarto preview URL not found yet.', vim.log.levels.WARN)
     end
   end
   vim.defer_fn(check_url, 250)

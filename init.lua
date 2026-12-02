@@ -803,6 +803,7 @@ do
       local enabled_filetypes = {
         -- lua = true,
         -- python = true,
+        -- r = true,
       }
       if enabled_filetypes[vim.bo[bufnr].filetype] then
         return { timeout_ms = 1000 }
@@ -814,6 +815,7 @@ do
     formatters_by_ft = {
       lua = { 'stylua' },
       python = { 'ruff_format' },
+      r = { 'arity' },
       c = { 'clang-format' },
       cpp = { 'clang-format' },
       go = { 'gofmt' },
@@ -829,6 +831,13 @@ do
       markdown = { 'prettier' },
       sh = { 'shfmt' },
       cmake = { 'cmake_format' },
+    },
+    formatters = {
+      arity = {
+        command = 'arity',
+        args = { 'format', '--stdin-filename', '$FILENAME', '-' },
+        stdin = true,
+      },
     },
   }
 

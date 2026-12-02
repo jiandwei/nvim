@@ -33,11 +33,12 @@ require('conform').setup {
     css = { 'prettier' },
     yaml = { 'prettier' },
     markdown = { 'prettier' },
-    quarto = { 'injected', lsp_format = 'never' },
+    quarto = { 'injected', 'quarto_markdown', lsp_format = 'never' },
     sh = { 'shfmt' },
     cmake = { 'cmake_format' },
   },
   formatters = {
+    quarto_markdown = require 'config.quarto_markdown',
     injected = {
       options = {
         lang_to_ext = { r = 'R', yaml = 'yaml' },

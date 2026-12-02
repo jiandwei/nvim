@@ -256,17 +256,19 @@ diagnostics and diagnostics in standalone R files remain enabled.
 
 #### Quarto formatting
 
-Press `Space f` or save a `.qmd` file to format only its embedded regions using
-Conform's injected formatter and Treesitter. Python uses Ruff, R uses Arity,
-Lua uses StyLua, and YAML uses Prettier. The outer Quarto Markdown document is
-not passed to Prettier or LSP formatting: this preserves Quarto syntax and
-avoids converting YAML front matter delimiters into Markdown thematic breaks.
-Ordinary Markdown and standalone YAML still use Prettier.
+Save a `.qmd` file or press `Space f` to format embedded regions using
+Conform's injected formatter (Ruff, Arity, StyLua and Prettier), then format
+ordinary top-level Markdown headings, paragraphs, tables and lists using
+the Quarto-specific Markdown formatter in `lua/config/quarto_markdown.lua`.
+It conservatively skips blocks containing potential Pandoc extensions,
+citations, links, math, inline code, fenced code and fenced divs. YAML front
+matter is never sent to the Markdown formatter. Ordinary Markdown and YAML
+files still use Prettier directly.
 
-Quarto formatting on save remains enabled, with a 5-second timeout. Use
-`:ConformInfo` to inspect formatter availability. If an earlier formatting pass
-damaged the front matter, restore its opening and closing `---` delimiters and
-original YAML nesting before formatting again. Quarto rendering is separate.
+Quarto formatting on save remains enabled, with a 5-second timeout.
+Use `:ConformInfo` to inspect formatter availability. Restore any previously
+damaged YAML front matter before formatting again. Review changes to complex
+documents. Quarto rendering is separate.
 
 No interactive code runner is installed by default.
 

@@ -55,3 +55,16 @@ require('render-markdown').setup {
     },
   },
 }
+
+-- Preview is separate from automatic inline rendering.
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('config-markdown-preview', { clear = true }),
+  pattern = 'markdown',
+  callback = function(event)
+    require('which-key').add { { '<leader>m', group = 'Markdown', buffer = event.buf } }
+    vim.keymap.set('n', '<leader>mp', '<cmd>RenderMarkdown preview<CR>', {
+      buffer = event.buf,
+      desc = 'Preview document',
+    })
+  end,
+})

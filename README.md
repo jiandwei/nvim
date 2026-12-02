@@ -1,4 +1,6 @@
-# kickstart.nvim
+# jiandwei/nvim
+
+Personal Neovim configuration based on kickstart.nvim. Requires Neovim 0.12+ (see `:checkhealth kickstart`). Plugins are managed by `vim.pack`; language servers, formatters, linters and debuggers are installed manually, without Mason.
 
 ## Introduction
 
@@ -91,7 +93,7 @@ it's recommended to track it in version control (see `:help vim.pack-lockfile`).
 <details><summary> Linux and Mac </summary>
 
 ```sh
-git clone https://github.com/nvim-lua/kickstart.nvim.git "${XDG_CONFIG_HOME:-$HOME/.config}"/nvim
+git clone https://github.com/jiandwei/nvim.git "${XDG_CONFIG_HOME:-$HOME/.config}"/nvim
 ```
 
 </details>
@@ -101,13 +103,13 @@ git clone https://github.com/nvim-lua/kickstart.nvim.git "${XDG_CONFIG_HOME:-$HO
 If you're using `cmd.exe`:
 
 ```
-git clone https://github.com/nvim-lua/kickstart.nvim.git "%localappdata%\nvim"
+git clone https://github.com/jiandwei/nvim.git "%localappdata%\nvim"
 ```
 
 If you're using `powershell.exe`
 
 ```
-git clone https://github.com/nvim-lua/kickstart.nvim.git "${env:LOCALAPPDATA}\nvim"
+git clone https://github.com/jiandwei/nvim.git "${env:LOCALAPPDATA}\nvim"
 ```
 
 </details>
@@ -124,6 +126,69 @@ That's it! `vim.pack` will install all the plugins from your config. Use
 `:lua vim.pack.update(nil, { offline = true })` to inspect plugin state and
 `:lua vim.pack.update()` to fetch updates (`:write` applies updates, `:quit`
 cancels them).
+
+### Manual language servers and development tools
+
+Install only the tools you use, and ensure their executables are on Neovim's PATH.
+The LSP configuration in SECTION 6 of `init.lua` enables configured servers only
+when their executable is available at startup. Restart Neovim after installing
+a new server. No language servers are downloaded by this configuration.
+
+| Language | LSP config | Manual installation example |
+| --- | --- | --- |
+| Lua | lua_ls | `brew install lua-language-server` or [official releases](https://github.com/LuaLS/lua-language-server/releases) |
+| C/C++ | clangd | `sudo apt install clangd` |
+| Python | pyright | `npm install -g pyright` or `pipx install pyright` |
+| Go | gopls | `go install golang.org/x/tools/gopls@latest` |
+| Rust | rust_analyzer | `rustup component add rust-analyzer` |
+| JS/TS | ts_ls | `npm install -g typescript typescript-language-server` |
+| Shell | bashls | `npm install -g bash-language-server` |
+| HTML/CSS/JSON | html, cssls, jsonls | `npm install -g vscode-langservers-extracted` |
+| YAML | yamlls | `npm install -g yaml-language-server` |
+| Dockerfile | dockerls | `npm install -g dockerfile-language-server-nodejs` |
+| CMake | cmake | `pipx install cmake-language-server` |
+
+These are examples for Linux/macOS; use the appropriate package manager on your OS.
+Install Node.js/npm, Go, Rust or pipx first where required. On Linux/macOS, add
+user-installed executable directories to your shell configuration as needed:
+
+```sh
+export PATH="$HOME/.local/bin:$HOME/go/bin:$HOME/.cargo/bin:$PATH"
+```
+
+For Lua on Linux, extract the official release for your architecture and add its
+`bin` directory to PATH. For C/C++ projects using CMake, generate a compilation
+database with `cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
+
+**Formatters** (SECTION 7): install only those you need.
+
+| Tool | Installation example |
+| --- | --- |
+| StyLua | `cargo install stylua` or `brew install stylua` |
+| Ruff | `pipx install ruff` |
+| clang-format | `sudo apt install clang-format` |
+| gofmt | Included with Go |
+| rustfmt | `rustup component add rustfmt` |
+| Prettier | `npm install -g prettier` |
+| shfmt | `sudo apt install shfmt` |
+| cmake-format | `pipx install cmakelang` |
+
+Press `<Space>f` to format. Format-on-save is opt-in via
+`enabled_filetypes` in SECTION 7. Optional modules remain disabled by default:
+for Go debugging install Delve with
+`go install github.com/go-delve/delve/cmd/dlv@latest`;
+for Markdown linting install `npm install -g markdownlint-cli`.
+
+**Verification:** run `:checkhealth kickstart`, `:checkhealth vim.lsp`,
+`:ConformInfo`, and `:echo executable('clangd')` (substitute your server).
+Open a matching project file and use
+`:lua vim.print(vim.lsp.get_clients({ bufnr = 0 }))` to confirm attachment.
+
+**Migration from Mason:** install the required tools independently first.
+After updating the configuration and restarting, remove unused old packages
+with `vim.pack.del()` if present (inspect `vim.pack.get()` first), and optionally
+back up the old Mason data directory under `stdpath('data')` before removing it.
+Do not delete tools until the replacement executables are working.
 
 #### Read The Friendly Documentation
 
@@ -326,7 +391,7 @@ sudo pacman -S --noconfirm --needed gcc make git ripgrep fd tree-sitter-cli unzi
 
 > [!CAUTION]
 > Neovim works fine on Alpine, but some tooling appears incompatible with musl
-> (lua-language-server, etc., check `:Mason` or `:MasonLog`).
+> (lua-language-server, etc.; check `:checkhealth vim.lsp` and the tool's own documentation).
 > Quickfix Lua-LSP-Support: `:%s/lua_ls/emmylua_ls`
 
 ```shell

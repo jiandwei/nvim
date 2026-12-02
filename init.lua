@@ -733,8 +733,12 @@ do
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
-    pyright = {},
-    r_language_server = {},
+    ty = {},
+    arity = {
+      cmd = { 'arity', 'lsp' },
+      filetypes = { 'r' },
+      root_markers = { '.arity.toml', 'arity.toml', 'DESCRIPTION', '.git' },
+    },
     marksman = {},
     texlab = {},
 
@@ -780,10 +784,7 @@ do
     local config = vim.lsp.config[name]
     local cmd = config and config.cmd
     if type(cmd) == 'table' and type(cmd[1]) == 'string' and vim.fn.executable(cmd[1]) == 1 then
-      -- R itself may be installed without the languageserver package.
-      local available = name ~= 'r_language_server'
-        or vim.system({ cmd[1], '--vanilla', '--slave', '-e', 'quit(status = if (requireNamespace("languageserver", quietly = TRUE)) 0 else 1)' }):wait().code == 0
-      if available then vim.lsp.enable(name) end
+      vim.lsp.enable(name)
     end
   end
 end

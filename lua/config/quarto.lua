@@ -14,7 +14,7 @@ quarto.setup {
   lspFeatures = {
     enabled = true,
     chunks = 'curly',
-    languages = { 'python', 'r', 'lua' },
+    languages = { 'python', 'r', 'lua', 'yaml' },
     diagnostics = { enabled = true, triggers = { 'BufWritePost' } },
     completion = { enabled = true },
   },

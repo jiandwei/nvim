@@ -141,8 +141,9 @@ a new server. No language servers are downloaded by this configuration.
 | R | arity | `uv tool install arity`, `pipx install arity` or `brew install jolars/tap/arity` |
 | Markdown | marksman | `brew install marksman` or [official releases](https://github.com/artempyanykh/marksman/releases) |
 | LaTeX | texlab | `brew install texlab` or [official releases](https://github.com/latex-lsp/texlab/releases) |
+| YAML | yamlls | `npm install -g yaml-language-server` |
 
-Only these five language servers are configured. Python uses `ty server`; R uses
+Only these six language servers are configured. Python uses `ty server`; R uses
 `arity lsp` with a custom Neovim LSP configuration. Arity also provides R linting
 and formatting through LSP; no R languageserver package is required.
 For LaTeX document compilation, separately install a TeX distribution and
@@ -203,7 +204,7 @@ Do not delete tools until the replacement executables are working.
 Install the [Quarto CLI](https://quarto.org/docs/get-started/) separately and ensure
 `quarto` is on PATH. For executable Python or R chunks, install the appropriate
 Jupyter or knitr environment separately. Open a `.qmd` file to use Quarto's
-Markdown highlighting and Otter's embedded Python, R and Lua LSP support
+Markdown highlighting and Otter's embedded Python, R, Lua and YAML LSP support
 (using the existing manually installed servers).
 
 | Key (normal mode in Quarto) | Action |
@@ -211,6 +212,8 @@ Markdown highlighting and Otter's embedded Python, R and Lua LSP support
 | Space qp | Preview |
 | Space qc | Close preview |
 | Space qr | Save and render in a terminal split |
+
+YAML Language Server is also used for the YAML front matter in `.qmd` files through Otter, and for standalone YAML files such as `_quarto.yml` and `_metadata.yml`. Install it with `npm install -g yaml-language-server` and restart Neovim. Generic YAML completion, hover and validation are enabled; Quarto-specific schema completion is not configured.
 
 No interactive code runner is installed by default.
 
@@ -225,7 +228,7 @@ The entry point `init.lua` loads the configuration modules in order. Edit the re
 | `pack.lua` | Plugin build hooks and GitHub URL helper |
 | `ui.lua` | Theme, Git signs, statusline and editing helpers |
 | `telescope.lua` | Search and LSP navigation |
-| `lsp.lua` | Five manually installed language servers |
+| `lsp.lua` | Six manually installed language servers |
 | `formatting.lua` | Conform and external formatters |
 | `autopairs.lua` | Automatic bracket and quote pairing |
 | `completion.lua` | Blink and LuaSnip |

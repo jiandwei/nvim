@@ -57,6 +57,17 @@ local servers = {
   },
   marksman = {},
   texlab = {},
+  yamlls = {
+    cmd = { 'yaml-language-server', '--stdio' },
+    settings = {
+      yaml = {
+        validate = true,
+        completion = true,
+        hover = true,
+        schemaStore = { enable = true },
+      },
+    },
+  },
 
   lua_ls = {
     on_init = function(client)

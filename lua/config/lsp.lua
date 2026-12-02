@@ -8,20 +8,21 @@ vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(event)
     local map = function(keys, func, desc, mode)
       mode = mode or 'n'
-      vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
+      vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = desc })
     end
 
-    map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
+    map('grn', vim.lsp.buf.rename, 'Rename symbol')
 
-    map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
+    map('gra', vim.lsp.buf.code_action, 'Code action', { 'n', 'x' })
 
-    map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
+    map('grD', vim.lsp.buf.declaration, 'Go to declaration')
 
     local client = vim.lsp.get_client_by_id(event.data.client_id)
     if client and client.name == 'texlab' then
       if vim.bo[event.buf].filetype ~= 'bib' then
-        map('<leader>lb', '<cmd>LspTexlabBuild<CR>', 'LaTeX build')
-        map('<leader>lx', '<cmd>LspTexlabCancelBuild<CR>', 'LaTeX cancel build')
+        require('which-key').add { { '<leader>l', group = 'LaTeX', buffer = event.buf } }
+        map('<leader>lb', '<cmd>LspTexlabBuild<CR>', 'Build document')
+        map('<leader>lx', '<cmd>LspTexlabCancelBuild<CR>', 'Cancel build')
       end
     end
     if client and client:supports_method('textDocument/documentHighlight', event.buf) then
@@ -48,7 +49,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
     end
 
     if client and client:supports_method('textDocument/inlayHint', event.buf) then
-      map('<leader>th', function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf }, { bufnr = event.buf }) end, '[T]oggle Inlay [H]ints')
+      map('<leader>th', function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf }, { bufnr = event.buf }) end, 'Toggle inlay hints')
     end
   end,
 })

@@ -49,8 +49,9 @@ vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('config-quarto', { clear = true }),
   pattern = 'quarto',
   callback = function(event)
-    vim.keymap.set('n', '<leader>qp', '<cmd>QuartoPreview<CR>', { buffer = event.buf, desc = 'Quarto preview' })
-    vim.keymap.set('n', '<leader>qc', function() quarto.quartoClosePreview() end, { buffer = event.buf, desc = 'Quarto close preview' })
+    require('which-key').add { { '<leader>q', group = 'Quarto', buffer = event.buf } }
+    vim.keymap.set('n', '<leader>qp', '<cmd>QuartoPreview<CR>', { buffer = event.buf, desc = 'Preview document' })
+    vim.keymap.set('n', '<leader>qc', function() quarto.quartoClosePreview() end, { buffer = event.buf, desc = 'Close preview' })
     vim.keymap.set('n', '<leader>qr', function()
       if vim.fn.executable 'quarto' ~= 1 then
         vim.notify('Install Quarto CLI and add it to PATH', vim.log.levels.WARN)
@@ -59,6 +60,6 @@ vim.api.nvim_create_autocmd('FileType', {
       vim.cmd.write()
       vim.cmd.split()
       vim.fn.jobstart({ 'quarto', 'render', vim.api.nvim_buf_get_name(event.buf) }, { term = true })
-    end, { buffer = event.buf, desc = 'Quarto render' })
+    end, { buffer = event.buf, desc = 'Render document' })
   end,
 })

@@ -27,4 +27,4 @@ vim.keymap.set('n', '<leader>sb', function()
     find_command = { 'rg', '--files', '-g', '*.bib' },
     prompt_title = 'Project bibliographies',
   }
-end, { desc = 'Search bibliography files' })
+end, { desc = 'Find bibliography files' })

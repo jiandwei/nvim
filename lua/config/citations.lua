@@ -13,7 +13,19 @@ require('blink-cmp-bibtex').setup {
   search_paths = { 'references.bib', 'bibliography.bib', '*.bib', 'bib/*.bib' },
   root_markers = { '_quarto.yml', '.git', 'texmf.cnf' },
   global_files = global_files,
+  files = function(bufnr)
+    local name = vim.api.nvim_buf_get_name(bufnr or 0)
+    local dir = name ~= '' and vim.fs.dirname(name) or vim.fn.getcwd()
+    return vim.fn.glob(dir .. '/*.bib', false, true)
+  end,
   preview_style = 'apa',
+  -- Explicit triggers: upstream default matchers do not advertise @ or {.
+  matchers = {
+    ['*'] = {
+      pandoc = { trigger_characters = { '@' } },
+      latex = { trigger_characters = { '{', ',' } },
+    },
+  },
   local_bib = {
     enabled = true,
     auto_add = false,

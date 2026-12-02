@@ -191,6 +191,29 @@ with `vim.pack.del()` if present (inspect `vim.pack.get()` first), and optionall
 back up the old Mason data directory under `stdpath('data')` before removing it.
 Do not delete tools until the replacement executables are working.
 
+### Completion and automatic pairs
+
+- Tab / Shift-Tab: select the next / previous completion candidate.
+- Enter: accept the selected candidate; insert a newline when no candidate is selected.
+- Tab / Shift-Tab also jump through snippet placeholders when the completion menu is closed.
+- nvim-autopairs automatically inserts matching brackets and quotes.
+
+### Quarto
+
+Install the [Quarto CLI](https://quarto.org/docs/get-started/) separately and ensure
+`quarto` is on PATH. For executable Python or R chunks, install the appropriate
+Jupyter or knitr environment separately. Open a `.qmd` file to use Quarto's
+Markdown highlighting and Otter's embedded Python, R and Lua LSP support
+(using the existing manually installed servers).
+
+| Key (normal mode in Quarto) | Action |
+| --- | --- |
+| Space qp | Preview |
+| Space qc | Close preview |
+| Space qr | Save and render in a terminal split |
+
+No interactive code runner is installed by default.
+
 #### Read The Friendly Documentation
 
 The entry point `init.lua` loads the configuration modules in order. Edit the relevant module directly. Optional plugins can be enabled in `lua/config/optional.lua`.
@@ -204,7 +227,9 @@ The entry point `init.lua` loads the configuration modules in order. Edit the re
 | `telescope.lua` | Search and LSP navigation |
 | `lsp.lua` | Five manually installed language servers |
 | `formatting.lua` | Conform and external formatters |
+| `autopairs.lua` | Automatic bracket and quote pairing |
 | `completion.lua` | Blink and LuaSnip |
+| `quarto.lua` | Quarto editing, preview, render and embedded language support |
 | `treesitter.lua` | Parsers and syntax highlighting |
 | `optional.lua` | Optional plugins and custom modules |
 

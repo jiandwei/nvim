@@ -166,6 +166,7 @@ your platform, make it executable if needed, and place it on PATH.
 | --- | --- |
 | StyLua | `cargo install stylua` or `brew install stylua` |
 | Ruff | `pipx install ruff` |
+| Arity (R) | `uv tool install arity` (same executable as R LSP) |
 | clang-format | `sudo apt install clang-format` |
 | gofmt | Included with Go |
 | rustfmt | `rustup component add rustfmt` |

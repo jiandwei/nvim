@@ -62,12 +62,9 @@ vim.api.nvim_create_autocmd('FileType', {
   pattern = 'markdown',
   callback = function(event)
     require('which-key').add { { '<leader>m', group = 'Markdown', buffer = event.buf } }
-    vim.keymap.set('n', '<leader>mp', function()
-      vim.cmd.update()
-      require('config.quarto').preview { args = '--to html' }
-    end, {
+    vim.keymap.set('n', '<leader>mp', '<cmd>RenderMarkdown preview<CR>', {
       buffer = event.buf,
-      desc = 'Preview HTML with citations',
+      desc = 'Preview document',
     })
   end,
 })

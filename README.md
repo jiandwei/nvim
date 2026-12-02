@@ -193,6 +193,34 @@ with `vim.pack.del()` if present (inspect `vim.pack.get()` first), and optionall
 back up the old Mason data directory under `stdpath('data')` before removing it.
 Do not delete tools until the replacement executables are working.
 
+### Git integration
+
+Git is required on PATH. Gitsigns displays changes and manages hunks, Fugitive
+provides repository commands, and Telescope searches Git history and files.
+
+| Key | Action |
+| --- | --- |
+| Space gg | Git status (Fugitive) |
+| Space gc | Commit staged changes |
+| Space gp | Push |
+| Space gP | Pull (fast-forward only) |
+| Space gd | Diff current file against index |
+| Space gf | Tracked files |
+| Space gs | Changed files |
+| Space gb | Branches |
+| Space gl / gL | Repository / current file commit history |
+| Space gt | Stashes |
+| ]c / [c | Next / previous hunk |
+| Space hs / hS | Stage hunk / file |
+| Space hr / hR | Reset hunk / file (discards unstaged edits) |
+| Space hp / hi | Preview hunk / inline preview |
+| Space hb / tb | Blame line / toggle inline blame |
+| Space hd / hD | Diff against index / HEAD |
+
+Use `:Git` for other Git commands. In the Fugitive status window, press `s`
+to stage and `u` to unstage the selected item. Commit and push are explicit
+actions; saving a file never commits or pushes automatically.
+
 ### Saving files
 
 Press `Ctrl+s` in normal or insert mode to save the current file without switching modes.
@@ -281,7 +309,8 @@ The entry point `init.lua` loads the configuration modules in order. Edit the re
 | `options.lua` | Editor settings |
 | `keymaps.lua` | Core mappings, diagnostics and autocmds |
 | `pack.lua` | Plugin build hooks and GitHub URL helper |
-| `ui.lua` | Theme, Git signs, statusline and editing helpers |
+| `ui.lua` | Theme, statusline and editing helpers |
+| `git.lua` | Gitsigns, Fugitive and Telescope Git mappings |
 | `telescope.lua` | Search and LSP navigation |
 | `lsp.lua` | Six manually installed language servers |
 | `formatting.lua` | Conform and external formatters |

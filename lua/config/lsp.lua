@@ -18,6 +18,12 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
 
     local client = vim.lsp.get_client_by_id(event.data.client_id)
+    if client and client.name == 'texlab' then
+      if vim.bo[event.buf].filetype ~= 'bib' then
+        map('<leader>lb', '<cmd>LspTexlabBuild<CR>', 'LaTeX build')
+        map('<leader>lx', '<cmd>LspTexlabCancelBuild<CR>', 'LaTeX cancel build')
+      end
+    end
     if client and client:supports_method('textDocument/documentHighlight', event.buf) then
       local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
       vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
@@ -56,7 +62,29 @@ local servers = {
     root_markers = { '.arity.toml', 'arity.toml', 'DESCRIPTION', '.git' },
   },
   marksman = {},
-  texlab = {},
+  texlab = {
+    cmd = { 'texlab' },
+    filetypes = { 'tex', 'plaintex', 'bib' },
+    settings = {
+      texlab = {
+        build = {
+          executable = 'latexmk',
+          args = { '-pdf', '-interaction=nonstopmode', '-synctex=1', '%f' },
+          onSave = false,
+          forwardSearchAfter = false,
+        },
+        chktex = {
+          onOpenAndSave = vim.fn.executable 'chktex' == 1,
+          onEdit = false,
+        },
+        diagnosticsDelay = 300,
+        latexFormatter = 'latexindent',
+        latexindent = { modifyLineBreaks = false },
+        bibtexFormatter = 'texlab',
+        formatterLineLength = 80,
+      },
+    },
+  },
   yamlls = {
     cmd = { 'yaml-language-server', '--stdio' },
     settings = {

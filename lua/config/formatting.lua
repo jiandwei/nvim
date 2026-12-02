@@ -9,7 +9,7 @@ require('conform').setup {
     if conform.formatters_by_ft[filetype] then
       return { timeout_ms = filetype == 'quarto' and 5000 or 2000 }
     end
-    if filetype == 'tex' or filetype == 'plaintex' then
+    if filetype == 'tex' or filetype == 'plaintex' or filetype == 'bib' then
       return { timeout_ms = 2000 }
     end
   end,

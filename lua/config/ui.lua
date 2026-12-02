@@ -6,12 +6,14 @@ require('guess-indent').setup {}
 vim.pack.add { gh 'folke/tokyonight.nvim' }
 ---@diagnostic disable-next-line: missing-fields
 require('tokyonight').setup {
+  style = 'night',
+  light_style = 'day',
   styles = {
     comments = { italic = false }, -- Disable italics in comments
   },
 }
 
-vim.cmd.colorscheme 'tokyonight-night'
+require('config.theme').setup()
 
 vim.pack.add { gh 'folke/todo-comments.nvim' }
 require('todo-comments').setup { signs = false }

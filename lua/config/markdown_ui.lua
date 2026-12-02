@@ -27,17 +27,8 @@ require('render-markdown').setup {
   pipe_table = { preset = 'round', cell = 'padded' },
   quote = { icon = '▋' },
   dash = { icon = '─' },
-  -- Render LaTeX as Unicode when a converter is installed; keep source editable.
-  latex = {
-    enabled = vim.fn.executable 'utftex' == 1 or vim.fn.executable 'latex2text' == 1,
-    converter = { 'utftex', 'latex2text' },
-    inline = true,
-    block = true,
-    position = 'replace',
-    highlight = 'RenderMarkdownMath',
-    top_pad = 0,
-    bottom_pad = 0,
-  },
+  -- Keep LaTeX math as source without external conversion tools.
+  latex = { enabled = false },
   -- Keep citation text and document paths visible in Quarto and R Markdown.
   link = { enabled = false },
   -- Preserve YAML metadata and avoid concealing arbitrary document text.

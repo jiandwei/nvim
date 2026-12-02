@@ -246,6 +246,14 @@ Markdown highlighting and Otter's embedded Python, R, Lua and YAML LSP support
 
 YAML Language Server is also used for the YAML front matter in `.qmd` files through Otter, and for standalone YAML files such as `_quarto.yml` and `_metadata.yml`. Install it with `npm install -g yaml-language-server` and restart Neovim. Generic YAML completion, hover and validation are enabled; Quarto-specific schema completion is not configured.
 
+#### Quarto R diagnostics
+
+Arity is the R language server, formatter and linter. Otter forwards R diagnostics
+into Quarto documents. The exact `Remove trailing blank lines.` diagnostic is
+filtered only from Otter's R diagnostic namespace in Quarto buffers, because
+its hidden R buffer pads other document regions with blank lines. Other R
+diagnostics and diagnostics in standalone R files remain enabled.
+
 #### Quarto formatting
 
 Press `Space f` in a `.qmd` buffer to format embedded code and then Markdown

@@ -192,6 +192,11 @@ with `vim.pack.del()` if present (inspect `vim.pack.get()` first), and optionall
 back up the old Mason data directory under `stdpath('data')` before removing it.
 Do not delete tools until the replacement executables are working.
 
+### Saving files
+
+Press `Ctrl+s` in normal or insert mode to save the current file without switching modes.
+If a terminal intercepts Ctrl+S for software flow control, run `stty -ixon` in the shell before starting Neovim.
+
 ### Completion and automatic pairs
 
 - Tab / Shift-Tab: select the next / previous completion candidate.

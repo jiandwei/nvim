@@ -9,6 +9,7 @@ require('conform').setup {
       -- lua = true,
       -- python = true,
       -- r = true,
+      -- quarto = true,
     }
     if enabled_filetypes[vim.bo[bufnr].filetype] then
       return { timeout_ms = 1000 }
@@ -34,10 +35,25 @@ require('conform').setup {
     css = { 'prettier' },
     yaml = { 'prettier' },
     markdown = { 'prettier' },
+    quarto = { 'injected', 'prettier' },
     sh = { 'shfmt' },
     cmake = { 'cmake_format' },
   },
   formatters = {
+    injected = {
+      options = {
+        lang_to_ext = { r = 'R', yaml = 'yaml' },
+      },
+    },
+    prettier = {
+      options = { ft_parsers = { quarto = 'markdown' } },
+      prepend_args = function(_, ctx)
+        if vim.bo[ctx.buf].filetype == 'quarto' then
+          return { '--embedded-language-formatting', 'off', '--prose-wrap', 'preserve' }
+        end
+        return {}
+      end,
+    },
     arity = {
       command = 'arity',
       args = { 'format', '--stdin-filename', '$FILENAME', '-' },

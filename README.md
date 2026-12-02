@@ -220,6 +220,21 @@ Markdown highlighting and Otter's embedded Python, R, Lua and YAML LSP support
 
 YAML Language Server is also used for the YAML front matter in `.qmd` files through Otter, and for standalone YAML files such as `_quarto.yml` and `_metadata.yml`. Install it with `npm install -g yaml-language-server` and restart Neovim. Generic YAML completion, hover and validation are enabled; Quarto-specific schema completion is not configured.
 
+#### Quarto formatting
+
+Press `Space f` in a `.qmd` buffer to format embedded code and then Markdown
+with Conform. The injected formatter uses Treesitter and the existing language
+formatters: Ruff for Python, Arity for R, StyLua for Lua, and Prettier for YAML.
+Prettier uses its Markdown parser for the enclosing Quarto document, with prose
+wrapping preserved and its own embedded-language formatting disabled to avoid
+formatting code twice. Install the required executables manually (see the
+formatter table). Quarto-specific Markdown extensions are not guaranteed to
+round-trip through Prettier; review diffs after formatting complex documents.
+
+Formatting on save remains opt-in: uncomment `quarto = true` in
+`enabled_filetypes` in `lua/config/formatting.lua`. Use `:ConformInfo` to inspect
+formatter availability. Quarto rendering is a separate operation.
+
 No interactive code runner is installed by default.
 
 #### Read The Friendly Documentation

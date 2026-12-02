@@ -7,7 +7,7 @@ Personal Neovim configuration based on kickstart.nvim. Requires Neovim 0.12+ (se
 A starting point for Neovim that is:
 
 * Small
-* Single-file
+* Modular
 * Completely Documented
 
 **NOT** a Neovim distribution, but instead a starting point for your configuration.
@@ -130,7 +130,7 @@ cancels them).
 ### Manual language servers and development tools
 
 Install only the tools you use, and ensure their executables are on Neovim's PATH.
-The LSP configuration in SECTION 6 of `init.lua` enables configured servers only
+The LSP configuration in `lua/config/lsp.lua` enables configured servers only
 when their executable is available at startup. Restart Neovim after installing
 a new server. No language servers are downloaded by this configuration.
 
@@ -160,7 +160,7 @@ For Lua on Linux, extract the official release for your architecture and add its
 `bin` directory to PATH. For Marksman and Texlab, download the executable for
 your platform, make it executable if needed, and place it on PATH.
 
-**Formatters** (SECTION 7): install only those you need.
+**Formatters** (`lua/config/formatting.lua`): install only those you need.
 
 | Tool | Installation example |
 | --- | --- |
@@ -175,7 +175,7 @@ your platform, make it executable if needed, and place it on PATH.
 | cmake-format | `pipx install cmakelang` |
 
 Press `<Space>f` to format. Format-on-save is opt-in via
-`enabled_filetypes` in SECTION 7. Optional modules remain disabled by default:
+`enabled_filetypes` in `lua/config/formatting.lua`. Optional modules remain disabled by default:
 for Go debugging install Delve with
 `go install github.com/go-delve/delve/cmd/dlv@latest`;
 for Markdown linting install `npm install -g markdownlint-cli`.
@@ -193,9 +193,20 @@ Do not delete tools until the replacement executables are working.
 
 #### Read The Friendly Documentation
 
-Read through the `init.lua` file in your configuration folder for more
-information about extending and exploring Neovim. That also includes
-examples of adding popularly requested plugins.
+The entry point `init.lua` loads the configuration modules in order. Edit the relevant module directly. Optional plugins can be enabled in `lua/config/optional.lua`.
+
+| Module under `lua/config/` | Purpose |
+| --- | --- |
+| `options.lua` | Editor settings |
+| `keymaps.lua` | Core mappings, diagnostics and autocmds |
+| `pack.lua` | Plugin build hooks and GitHub URL helper |
+| `ui.lua` | Theme, Git signs, statusline and editing helpers |
+| `telescope.lua` | Search and LSP navigation |
+| `lsp.lua` | Five manually installed language servers |
+| `formatting.lua` | Conform and external formatters |
+| `completion.lua` | Blink and LuaSnip |
+| `treesitter.lua` | Parsers and syntax highlighting |
+| `optional.lua` | Optional plugins and custom modules |
 
 > [!NOTE]
 > For more information about a particular plugin check its repository's documentation.

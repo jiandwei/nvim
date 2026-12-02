@@ -1,0 +1,49 @@
+local gh = require 'config.pack'
+
+vim.pack.add { gh 'stevearc/conform.nvim' }
+require('conform').setup {
+  notify_on_error = true,
+  format_on_save = function(bufnr)
+    -- Enable selected filetypes for format-on-save.
+    local enabled_filetypes = {
+      -- lua = true,
+      -- python = true,
+      -- r = true,
+    }
+    if enabled_filetypes[vim.bo[bufnr].filetype] then
+      return { timeout_ms = 1000 }
+    end
+  end,
+  default_format_opts = {
+    lsp_format = 'fallback',
+  },
+  formatters_by_ft = {
+    lua = { 'stylua' },
+    python = { 'ruff_format' },
+    r = { 'arity' },
+    c = { 'clang-format' },
+    cpp = { 'clang-format' },
+    go = { 'gofmt' },
+    rust = { 'rustfmt' },
+    javascript = { 'prettier' },
+    javascriptreact = { 'prettier' },
+    typescript = { 'prettier' },
+    typescriptreact = { 'prettier' },
+    json = { 'prettier' },
+    html = { 'prettier' },
+    css = { 'prettier' },
+    yaml = { 'prettier' },
+    markdown = { 'prettier' },
+    sh = { 'shfmt' },
+    cmake = { 'cmake_format' },
+  },
+  formatters = {
+    arity = {
+      command = 'arity',
+      args = { 'format', '--stdin-filename', '$FILENAME', '-' },
+      stdin = true,
+    },
+  },
+}
+
+vim.keymap.set({ 'n', 'v' }, '<leader>f', function() require('conform').format { async = true } end, { desc = '[F]ormat buffer' })

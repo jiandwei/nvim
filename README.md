@@ -204,6 +204,28 @@ If a terminal intercepts Ctrl+S for software flow control, run `stty -ixon` in t
 - Tab / Shift-Tab also jump through snippet placeholders when the completion menu is closed.
 - nvim-autopairs automatically inserts matching brackets and quotes.
 
+### Snippets
+
+LuaSnip loads friendly-snippets and the custom files in `lua/snippets/`.
+Type a trigger, select the snippet using Tab / Shift-Tab, and accept it with
+Enter. Tab / Shift-Tab jump between placeholders when completion is closed.
+
+| Filetype | Custom triggers |
+| --- | --- |
+| python | `pydef`, `pymain`, `pandas`, `numpy`, `pyplot`, `pyread` |
+| r | `rfun`, `tidy`, `rread`, `rpipe`, `rplot`, `rsummary` |
+| lua | `luafun`, `nmap`, `ncmd` |
+| markdown | `mdlink`, `mdtable`, `mdcode` |
+| tex | `txeq`, `txfig`, `txsec` |
+| yaml | `ymlkv`, `qhtml`, `qexecute` |
+| quarto | `qdoc`, `qpy`, `qr`, `qlua`, `qfig`, `qcallout`, `qcite`, `qref` |
+
+Quarto uses Treesitter to select the snippet filetype at the cursor; Python,
+R, Lua and YAML snippets are loaded for their embedded regions. Markdown and
+Quarto document snippets are available in prose. Edit the matching file under
+`lua/snippets/` to add more snippets. Quarto Lua fences are for editing/highlighting,
+not an independently configured execution engine.
+
 ### Quarto
 
 Install the [Quarto CLI](https://quarto.org/docs/get-started/) separately and ensure
@@ -251,7 +273,8 @@ The entry point `init.lua` loads the configuration modules in order. Edit the re
 | `lsp.lua` | Six manually installed language servers |
 | `formatting.lua` | Conform and external formatters |
 | `autopairs.lua` | Automatic bracket and quote pairing |
-| `completion.lua` | Blink and LuaSnip |
+| `snippets.lua` | LuaSnip, friendly-snippets and custom snippet loading |
+| `completion.lua` | Blink completion |
 | `quarto.lua` | Quarto editing, preview, render and embedded language support |
 | `treesitter.lua` | Parsers and syntax highlighting |
 | `optional.lua` | Optional plugins and custom modules |

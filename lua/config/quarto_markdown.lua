@@ -92,37 +92,75 @@ M.format = function(_, ctx, lines, callback)
 
   local blocks = {}
   collect(trees[1]:root(), lines, blocks)
-  local result = vim.deepcopy(lines)
-  local index = #blocks
-  local function next_block()
-    if index == 0 then return callback(nil, result) end
-    local block = blocks[index]
-    index = index - 1
+  local selected = {}
+  for _, block in ipairs(blocks) do
     local first, last = unpack(block)
-    if ctx.range and (first < ctx.range.start[1] or last > ctx.range['end'][1]) then
-      return next_block()
-    end
+    local include = not ctx.range or (first >= ctx.range.start[1] and last <= ctx.range['end'][1])
     for i = first, last do
-      if protected[i] then return next_block() end
+      if protected[i] then include = false break end
     end
-    local input = table.concat(vim.list_slice(lines, first, last), '\n') .. '\n'
-    local args = {
-      'prettier', '--parser', 'markdown', '--prose-wrap', 'preserve',
-      '--embedded-language-formatting', 'off', '--stdin-filepath',
-      vim.api.nvim_buf_get_name(ctx.buf) .. '.md',
-    }
-    vim.system(args, { stdin = input, text = true, timeout = 4000 }, function(obj)
-      vim.schedule(function()
-        if obj.code == 0 and obj.stdout and obj.stdout ~= '' then
-          local output = vim.split(obj.stdout:gsub('\n$', ''), '\n', { plain = true })
-          for i = last, first, -1 do table.remove(result, i) end
-          for i = #output, 1, -1 do table.insert(result, first, output[i]) end
-        end
-        next_block()
-      end)
-    end)
+    if include then selected[#selected + 1] = block end
   end
-  next_block()
+  if #selected == 0 then return callback(nil, lines) end
+
+  -- Run Prettier once, not once per paragraph. Standalone HTML comments
+  -- isolate the safe blocks; no Quarto metadata or code is sent to Prettier.
+  local function marker(i)
+    return '<!-- quarto-format-boundary-' .. i .. ' -->'
+  end
+  local input = {}
+  for i, block in ipairs(selected) do
+    input[#input + 1] = marker(i)
+    input[#input + 1] = ''
+    vim.list_extend(input, vim.list_slice(lines, block[1], block[2]))
+    input[#input + 1] = ''
+  end
+  input[#input + 1] = marker(#selected + 1)
+  local args = {
+    'prettier', '--parser', 'markdown', '--prose-wrap', 'preserve',
+    '--embedded-language-formatting', 'off', '--stdin-filepath',
+    vim.api.nvim_buf_get_name(ctx.buf) .. '.md',
+  }
+  vim.system(args, { stdin = table.concat(input, '\n') .. '\n', text = true, timeout = 4000 }, function(obj)
+    vim.schedule(function()
+      if obj.code ~= 0 or not obj.stdout then
+        return callback('Quarto Markdown: Prettier failed or timed out', nil)
+      end
+
+      -- Refuse the entire Markdown edit if any boundary changed or vanished.
+      local parts = {}
+      local current = 0
+      for _, line in ipairs(vim.split(obj.stdout, '\n', { plain = true })) do
+        if line == marker(current + 1) and current <= #selected then
+          current = current + 1
+          parts[current] = {}
+        elseif line:find('<!-- quarto-format-boundary-', 1, true) then
+          return callback('Quarto Markdown: unexpected formatting boundary', nil)
+        elseif current >= 1 and current <= #selected then
+          parts[current][#parts[current] + 1] = line
+        elseif line:match('%S') then
+          return callback('Quarto Markdown: unexpected text outside formatting boundaries', nil)
+        end
+      end
+      if current ~= #selected + 1 then
+        return callback('Quarto Markdown: missing formatting boundary', nil)
+      end
+
+      local result = vim.deepcopy(lines)
+      for i = #selected, 1, -1 do
+        local output = parts[i]
+        while #output > 0 and not output[1]:match('%S') do table.remove(output, 1) end
+        while #output > 0 and not output[#output]:match('%S') do table.remove(output) end
+        if #output == 0 then
+          return callback('Quarto Markdown: empty formatted block', nil)
+        end
+        local first, last = unpack(selected[i])
+        for row = last, first, -1 do table.remove(result, row) end
+        for row = #output, 1, -1 do table.insert(result, first, output[row]) end
+      end
+      callback(nil, result)
+    end)
+  end)
 end
 
 M.range_args = true

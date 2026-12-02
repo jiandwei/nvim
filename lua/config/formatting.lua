@@ -4,15 +4,13 @@ vim.pack.add { gh 'stevearc/conform.nvim' }
 require('conform').setup {
   notify_on_error = true,
   format_on_save = function(bufnr)
-    -- Enable selected filetypes for format-on-save.
-    local enabled_filetypes = {
-      -- lua = true,
-      -- python = true,
-      -- r = true,
-      -- quarto = true,
-    }
-    if enabled_filetypes[vim.bo[bufnr].filetype] then
-      return { timeout_ms = 1000 }
+    local filetype = vim.bo[bufnr].filetype
+    local conform = require 'conform'
+    if conform.formatters_by_ft[filetype] then
+      return { timeout_ms = filetype == 'quarto' and 5000 or 2000 }
+    end
+    if filetype == 'tex' or filetype == 'plaintex' then
+      return { timeout_ms = 2000 }
     end
   end,
   default_format_opts = {

@@ -175,8 +175,9 @@ your platform, make it executable if needed, and place it on PATH.
 | shfmt | `sudo apt install shfmt` |
 | cmake-format | `pipx install cmakelang` |
 
-Press `<Space>f` to format. Format-on-save is opt-in via
-`enabled_filetypes` in `lua/config/formatting.lua`. Optional modules remain disabled by default:
+Press `<Space>f` to format manually. Saving with `Ctrl+s` or `:w` automatically
+formats filetypes configured in `lua/config/formatting.lua`, including Quarto,
+and uses LSP formatting for LaTeX if supported. Optional modules remain disabled by default:
 for Go debugging install Delve with
 `go install github.com/go-delve/delve/cmd/dlv@latest`;
 for Markdown linting install `npm install -g markdownlint-cli`.
@@ -256,8 +257,8 @@ formatting code twice. Install the required executables manually (see the
 formatter table). Quarto-specific Markdown extensions are not guaranteed to
 round-trip through Prettier; review diffs after formatting complex documents.
 
-Formatting on save remains opt-in: uncomment `quarto = true` in
-`enabled_filetypes` in `lua/config/formatting.lua`. Use `:ConformInfo` to inspect
+Quarto formatting on save is enabled, with a 5-second timeout for the injected
+and Markdown formatters. Use `:ConformInfo` to inspect
 formatter availability. Quarto rendering is a separate operation.
 
 No interactive code runner is installed by default.

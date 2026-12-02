@@ -129,7 +129,6 @@ vim.api.nvim_create_autocmd('FileType', {
   callback = function(event)
     require('which-key').add { { '<leader>q', group = 'Quarto', buffer = event.buf } }
     vim.keymap.set('n', '<leader>qp', preview, { buffer = event.buf, desc = 'Preview document' })
-    vim.keymap.set('n', '<leader>ql', function() preview_log(event.buf) end, { buffer = event.buf, desc = 'Show preview log' })
     vim.keymap.set('n', '<leader>qc', function() quarto.quartoClosePreview() end, { buffer = event.buf, desc = 'Close preview' })
     vim.keymap.set('n', '<leader>qr', function()
       if vim.fn.executable 'quarto' ~= 1 then

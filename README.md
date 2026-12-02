@@ -136,19 +136,20 @@ a new server. No language servers are downloaded by this configuration.
 
 | Language | LSP config | Manual installation example |
 | --- | --- | --- |
-| Python | pyright | `npm install -g pyright` or `pipx install pyright` |
+| Python | ty | `uv tool install ty` or `pipx install ty` |
 | Lua | lua_ls | `brew install lua-language-server` or [official releases](https://github.com/LuaLS/lua-language-server/releases) |
-| R | r_language_server | Install R, then `Rscript -e 'install.packages("languageserver", repos="https://cloud.r-project.org")'` |
+| R | arity | `uv tool install arity`, `pipx install arity` or `brew install jolars/tap/arity` |
 | Markdown | marksman | `brew install marksman` or [official releases](https://github.com/artempyanykh/marksman/releases) |
 | LaTeX | texlab | `brew install texlab` or [official releases](https://github.com/latex-lsp/texlab/releases) |
 
-Only these five language servers are configured. R additionally requires the
-`languageserver` R package; its presence is checked before enabling the server.
+Only these five language servers are configured. Python uses `ty server`; R uses
+`arity lsp` with a custom Neovim LSP configuration. Arity also provides R linting
+and formatting through LSP; no R languageserver package is required.
 For LaTeX document compilation, separately install a TeX distribution and
 `latexmk` as needed. Texlab itself does not provide a TeX compiler.
 
 These are examples for Linux/macOS; use the appropriate package manager on your OS.
-Install Node.js/npm or pipx first if using those installation methods. On
+Install uv or pipx first if using those installation methods. On
 Linux/macOS, add user-installed executable directories to PATH as needed:
 
 ```sh
@@ -179,7 +180,7 @@ for Go debugging install Delve with
 for Markdown linting install `npm install -g markdownlint-cli`.
 
 **Verification:** run `:checkhealth kickstart`, `:checkhealth vim.lsp`,
-`:ConformInfo`, and `:echo executable('pyright-langserver')` (substitute your server).
+`:ConformInfo`, and `:echo executable('ty')` (substitute your server).
 Open a matching project file and use
 `:lua vim.print(vim.lsp.get_clients({ bufnr = 0 }))` to confirm attachment.
 

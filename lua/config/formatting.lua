@@ -33,7 +33,7 @@ require('conform').setup {
     css = { 'prettier' },
     yaml = { 'prettier' },
     markdown = { 'prettier' },
-    quarto = { 'injected', 'prettier' },
+    quarto = { 'injected', lsp_format = 'never' },
     sh = { 'shfmt' },
     cmake = { 'cmake_format' },
   },
@@ -42,15 +42,6 @@ require('conform').setup {
       options = {
         lang_to_ext = { r = 'R', yaml = 'yaml' },
       },
-    },
-    prettier = {
-      options = { ft_parsers = { quarto = 'markdown' } },
-      prepend_args = function(_, ctx)
-        if vim.bo[ctx.buf].filetype == 'quarto' then
-          return { '--embedded-language-formatting', 'off', '--prose-wrap', 'preserve' }
-        end
-        return {}
-      end,
     },
     arity = {
       command = 'arity',

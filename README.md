@@ -136,29 +136,28 @@ a new server. No language servers are downloaded by this configuration.
 
 | Language | LSP config | Manual installation example |
 | --- | --- | --- |
-| Lua | lua_ls | `brew install lua-language-server` or [official releases](https://github.com/LuaLS/lua-language-server/releases) |
-| C/C++ | clangd | `sudo apt install clangd` |
 | Python | pyright | `npm install -g pyright` or `pipx install pyright` |
-| Go | gopls | `go install golang.org/x/tools/gopls@latest` |
-| Rust | rust_analyzer | `rustup component add rust-analyzer` |
-| JS/TS | ts_ls | `npm install -g typescript typescript-language-server` |
-| Shell | bashls | `npm install -g bash-language-server` |
-| HTML/CSS/JSON | html, cssls, jsonls | `npm install -g vscode-langservers-extracted` |
-| YAML | yamlls | `npm install -g yaml-language-server` |
-| Dockerfile | dockerls | `npm install -g dockerfile-language-server-nodejs` |
-| CMake | cmake | `pipx install cmake-language-server` |
+| Lua | lua_ls | `brew install lua-language-server` or [official releases](https://github.com/LuaLS/lua-language-server/releases) |
+| R | r_language_server | Install R, then `Rscript -e 'install.packages("languageserver", repos="https://cloud.r-project.org")'` |
+| Markdown | marksman | `brew install marksman` or [official releases](https://github.com/artempyanykh/marksman/releases) |
+| LaTeX | texlab | `brew install texlab` or [official releases](https://github.com/latex-lsp/texlab/releases) |
+
+Only these five language servers are configured. R additionally requires the
+`languageserver` R package; its presence is checked before enabling the server.
+For LaTeX document compilation, separately install a TeX distribution and
+`latexmk` as needed. Texlab itself does not provide a TeX compiler.
 
 These are examples for Linux/macOS; use the appropriate package manager on your OS.
-Install Node.js/npm, Go, Rust or pipx first where required. On Linux/macOS, add
-user-installed executable directories to your shell configuration as needed:
+Install Node.js/npm or pipx first if using those installation methods. On
+Linux/macOS, add user-installed executable directories to PATH as needed:
 
 ```sh
-export PATH="$HOME/.local/bin:$HOME/go/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
 For Lua on Linux, extract the official release for your architecture and add its
-`bin` directory to PATH. For C/C++ projects using CMake, generate a compilation
-database with `cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`.
+`bin` directory to PATH. For Marksman and Texlab, download the executable for
+your platform, make it executable if needed, and place it on PATH.
 
 **Formatters** (SECTION 7): install only those you need.
 
@@ -180,7 +179,7 @@ for Go debugging install Delve with
 for Markdown linting install `npm install -g markdownlint-cli`.
 
 **Verification:** run `:checkhealth kickstart`, `:checkhealth vim.lsp`,
-`:ConformInfo`, and `:echo executable('clangd')` (substitute your server).
+`:ConformInfo`, and `:echo executable('pyright-langserver')` (substitute your server).
 Open a matching project file and use
 `:lua vim.print(vim.lsp.get_clients({ bufnr = 0 }))` to confirm attachment.
 

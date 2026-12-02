@@ -258,6 +258,26 @@ prose line and press Ctrl+J, or choose the snippet in the completion menu. Edit 
 `lua/snippets/` to add more snippets. Quarto Lua fences are for editing/highlighting,
 not an independently configured execution engine.
 
+### Citations and bibliography
+
+BibTeX citation completion is provided by `blink-cmp-bibtex` in Quarto,
+Markdown, R Markdown and LaTeX. In Quarto, declare `bibliography: references.bib`
+in the document YAML, then type `[@` or `@` and a citation key. In LaTeX use
+`\\cite{key}` or `\\addbibresource{references.bib}` with BibLaTeX.
+Use Ctrl+Space to open completion, Tab/Shift-Tab to select, Enter to accept,
+and Ctrl+Space again for documentation. Space sb searches project .bib files
+using Telescope and ripgrep. Use `:checkhealth blink-cmp-bibtex` to diagnose discovery.
+
+For a Zotero workflow, export a collection with Better BibTeX to the project's
+`references.bib` and optionally enable Keep updated in Zotero. A shared export
+at `~/Documents/references.bib` is also indexed if present at startup.
+For portability, copy selected global entries to a project bibliography using
+`:BibTeXCopyToLocal key` (the local bibliography must already exist).
+The plugin does not automatically modify bibliography files on completion.
+Quarto renders the citations from the declared bibliography, optionally with
+a CSL file specified by `csl: apa.csl`. Completion preview style is independent
+of the rendered CSL style.
+
 ### Quarto
 
 Install the [Quarto CLI](https://quarto.org/docs/get-started/) separately and ensure
@@ -317,6 +337,7 @@ The entry point `init.lua` loads the configuration modules in order. Edit the re
 | `autopairs.lua` | Automatic bracket and quote pairing |
 | `snippets.lua` | LuaSnip, friendly-snippets and custom snippet loading |
 | `completion.lua` | Blink completion |
+| `citations.lua` | BibTeX citation completion and bibliography search |
 | `quarto.lua` | Quarto editing, preview, render and embedded language support |
 | `treesitter.lua` | Parsers and syntax highlighting |
 | `optional.lua` | Optional plugins and custom modules |

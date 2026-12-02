@@ -19,8 +19,17 @@ require('blink.cmp').setup {
   },
 
   sources = {
-    default = { 'lsp', 'path', 'snippets' },
-    providers = { snippets = { score_offset = 100 } },
+    default = { 'lsp', 'path', 'snippets', 'bibtex' },
+    providers = {
+      snippets = { score_offset = 100 },
+      bibtex = {
+        module = 'blink-cmp-bibtex',
+        name = 'BibTeX',
+        min_keyword_length = 0,
+        score_offset = 110,
+        async = true,
+      },
+    },
   },
 
   snippets = { preset = 'luasnip' },

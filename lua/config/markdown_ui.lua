@@ -64,14 +64,3 @@ require('render-markdown').setup {
     },
   },
 }
-
-vim.api.nvim_create_autocmd('FileType', {
-  group = vim.api.nvim_create_augroup('config-markdown-ui', { clear = true }),
-  pattern = { 'markdown', 'quarto', 'rmd' },
-  callback = function(event)
-    vim.keymap.set('n', '<leader>tm', '<cmd>RenderMarkdown buf_toggle<CR>', {
-      buffer = event.buf,
-      desc = 'Toggle Markdown rendering',
-    })
-  end,
-})

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Quarto preview invokes xdg-open with the local HTTP URL.
+# Use the Windows default browser without a WSL GUI browser or wslu.
+case "${1-}" in
+    http://*|https://*)
+        # Explorer may return 1 even when the URL was handed off successfully.
+        explorer.exe "$1"
+        status=$?
+        case "$status" in
+            0|1) exit 0 ;;
+            *) exit "$status" ;;
+        esac
+        ;;
+    *)
+        # Preserve ordinary Linux file-opening behavior in child processes.
+        if [ -x /usr/bin/xdg-open ]; then
+            exec /usr/bin/xdg-open "$@"
+        fi
+        printf '%s\n' 'No system xdg-open available for non-HTTP targets' >&2
+        exit 1
+        ;;
+esac

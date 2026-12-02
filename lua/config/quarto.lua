@@ -33,6 +33,28 @@ vim.api.nvim_create_autocmd('DiagnosticChanged', {
   end,
 })
 local quarto = require 'quarto'
+
+-- Quarto on Linux invokes xdg-open directly, not the BROWSER variable.
+-- Scope the Windows URL opener to the preview child process.
+local function preview()
+  local wsl = vim.env.WSL_DISTRO_NAME ~= nil
+    or vim.env.WSL_INTEROP ~= nil
+    or vim.uv.os_uname().release:lower():find('microsoft', 1, true) ~= nil
+  if not wsl then return quarto.quartoPreview() end
+
+  local opener_dir = vim.fn.stdpath('config') .. '/scripts/wsl'
+  if vim.fn.executable(opener_dir .. '/xdg-open') ~= 1 or vim.fn.executable 'explorer.exe' ~= 1 then
+    vim.notify('WSL Windows browser opener unavailable; using default Quarto preview', vim.log.levels.WARN)
+    return quarto.quartoPreview()
+  end
+
+  local original_path = vim.env.PATH
+  vim.env.PATH = opener_dir .. ':' .. (original_path or '')
+  local ok, err = pcall(quarto.quartoPreview)
+  vim.env.PATH = original_path
+  if not ok then error(err) end
+end
+
 quarto.setup {
   closePreviewOnExit = true,
   lspFeatures = {
@@ -50,7 +72,7 @@ vim.api.nvim_create_autocmd('FileType', {
   pattern = 'quarto',
   callback = function(event)
     require('which-key').add { { '<leader>q', group = 'Quarto', buffer = event.buf } }
-    vim.keymap.set('n', '<leader>qp', '<cmd>QuartoPreview<CR>', { buffer = event.buf, desc = 'Preview document' })
+    vim.keymap.set('n', '<leader>qp', preview, { buffer = event.buf, desc = 'Preview document' })
     vim.keymap.set('n', '<leader>qc', function() quarto.quartoClosePreview() end, { buffer = event.buf, desc = 'Close preview' })
     vim.keymap.set('n', '<leader>qr', function()
       if vim.fn.executable 'quarto' ~= 1 then

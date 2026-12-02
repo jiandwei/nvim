@@ -6,9 +6,9 @@ Personal Neovim configuration based on kickstart.nvim. Requires Neovim 0.12+ (se
 
 A starting point for Neovim that is:
 
-* Small
-* Modular
-* Completely Documented
+- Small
+- Modular
+- Completely Documented
 
 **NOT** a Neovim distribution, but instead a starting point for your configuration.
 
@@ -16,7 +16,7 @@ A starting point for Neovim that is:
 
 ### Install Neovim
 
-Kickstart.nvim targets *only* the latest
+Kickstart.nvim targets _only_ the latest
 ['stable'](https://github.com/neovim/neovim/releases/tag/stable) and latest
 ['nightly'](https://github.com/neovim/neovim/releases/tag/nightly) of Neovim.
 If you are experiencing issues, please make sure you have at least the latest
@@ -31,6 +31,7 @@ alternative [installation methods below](#alternative-neovim-installation-method
 ### Install External Dependencies
 
 External Requirements:
+
 - Basic utils: `git`, `make`, `unzip`, C Compiler (`gcc`)
 - [ripgrep](https://github.com/BurntSushi/ripgrep#installation),
   [fd-find](https://github.com/sharkdp/fd#installation)
@@ -55,11 +56,11 @@ External Requirements:
 
 Neovim's configurations are located under the following paths, depending on your OS:
 
-| OS | PATH |
-| :- | :--- |
-| Linux, MacOS | `$XDG_CONFIG_HOME/nvim`, `~/.config/nvim` |
-| Windows (cmd)| `%localappdata%\nvim\` |
-| Windows (powershell)| `$env:LOCALAPPDATA\nvim\` |
+| OS                   | PATH                                      |
+| :------------------- | :---------------------------------------- |
+| Linux, MacOS         | `$XDG_CONFIG_HOME/nvim`, `~/.config/nvim` |
+| Windows (cmd)        | `%localappdata%\nvim\`                    |
+| Windows (powershell) | `$env:LOCALAPPDATA\nvim\`                 |
 
 #### Recommended Step
 
@@ -134,14 +135,14 @@ The LSP configuration in `lua/config/lsp.lua` enables configured servers only
 when their executable is available at startup. Restart Neovim after installing
 a new server. No language servers are downloaded by this configuration.
 
-| Language | LSP config | Manual installation example |
-| --- | --- | --- |
-| Python | ty | `uv tool install ty` or `pipx install ty` |
-| Lua | lua_ls | `brew install lua-language-server` or [official releases](https://github.com/LuaLS/lua-language-server/releases) |
-| R | arity | `uv tool install arity`, `pipx install arity` or `brew install jolars/tap/arity` |
-| Markdown | marksman | `brew install marksman` or [official releases](https://github.com/artempyanykh/marksman/releases) |
-| LaTeX | texlab | `brew install texlab` or [official releases](https://github.com/latex-lsp/texlab/releases) |
-| YAML | yamlls | `npm install -g yaml-language-server` |
+| Language | LSP config | Manual installation example                                                                                      |
+| -------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| Python   | ty         | `uv tool install ty` or `pipx install ty`                                                                        |
+| Lua      | lua_ls     | `brew install lua-language-server` or [official releases](https://github.com/LuaLS/lua-language-server/releases) |
+| R        | arity      | `uv tool install arity`, `pipx install arity` or `brew install jolars/tap/arity`                                 |
+| Markdown | marksman   | `brew install marksman` or [official releases](https://github.com/artempyanykh/marksman/releases)                |
+| LaTeX    | texlab     | `brew install texlab` or [official releases](https://github.com/latex-lsp/texlab/releases)                       |
+| YAML     | yamlls     | `npm install -g yaml-language-server`                                                                            |
 
 Only these six language servers are configured. Python uses `ty server`; R uses
 `arity lsp` with a custom Neovim LSP configuration. Arity also provides R linting
@@ -163,17 +164,17 @@ your platform, make it executable if needed, and place it on PATH.
 
 **Formatters** (`lua/config/formatting.lua`): install only those you need.
 
-| Tool | Installation example |
-| --- | --- |
-| StyLua | `cargo install stylua` or `brew install stylua` |
-| Ruff | `pipx install ruff` |
-| Arity (R) | `uv tool install arity` (same executable as R LSP) |
-| clang-format | `sudo apt install clang-format` |
-| gofmt | Included with Go |
-| rustfmt | `rustup component add rustfmt` |
-| Prettier | `npm install -g prettier` |
-| shfmt | `sudo apt install shfmt` |
-| cmake-format | `pipx install cmakelang` |
+| Tool         | Installation example                               |
+| ------------ | -------------------------------------------------- |
+| StyLua       | `cargo install stylua` or `brew install stylua`    |
+| Ruff         | `pipx install ruff`                                |
+| Arity (R)    | `uv tool install arity` (same executable as R LSP) |
+| clang-format | `sudo apt install clang-format`                    |
+| gofmt        | Included with Go                                   |
+| rustfmt      | `rustup component add rustfmt`                     |
+| Prettier     | `npm install -g prettier`                          |
+| shfmt        | `sudo apt install shfmt`                           |
+| cmake-format | `pipx install cmakelang`                           |
 
 Press `<Space>f` to format manually. Saving with `Ctrl+s` or `:w` automatically
 formats filetypes configured in `lua/config/formatting.lua`, including Quarto,
@@ -198,24 +199,24 @@ Do not delete tools until the replacement executables are working.
 Git is required on PATH. Gitsigns displays changes and manages hunks, Fugitive
 provides repository commands, and Telescope searches Git history and files.
 
-| Key | Action |
-| --- | --- |
-| Space gg | Git status (Fugitive) |
-| Space gc | Commit staged changes |
-| Space gp | Push |
-| Space gP | Pull (fast-forward only) |
-| Space gd | Diff current file against index |
-| Space gf | Tracked files |
-| Space gs | Changed files |
-| Space gb | Branches |
-| Space gl / gL | Repository / current file commit history |
-| Space gt | Stashes |
-| ]c / [c | Next / previous hunk |
-| Space hs / hS | Stage hunk / file |
+| Key           | Action                                      |
+| ------------- | ------------------------------------------- |
+| Space gg      | Git status (Fugitive)                       |
+| Space gc      | Commit staged changes                       |
+| Space gp      | Push                                        |
+| Space gP      | Pull (fast-forward only)                    |
+| Space gd      | Diff current file against index             |
+| Space gf      | Tracked files                               |
+| Space gs      | Changed files                               |
+| Space gb      | Branches                                    |
+| Space gl / gL | Repository / current file commit history    |
+| Space gt      | Stashes                                     |
+| ]c / [c       | Next / previous hunk                        |
+| Space hs / hS | Stage hunk / file                           |
 | Space hr / hR | Reset hunk / file (discards unstaged edits) |
-| Space hp / hi | Preview hunk / inline preview |
-| Space hb / tb | Blame line / toggle inline blame |
-| Space hd / hD | Diff against index / HEAD |
+| Space hp / hi | Preview hunk / inline preview               |
+| Space hb / tb | Blame line / toggle inline blame            |
+| Space hd / hD | Diff against index / HEAD                   |
 
 Use `:Git` for other Git commands. In the Fugitive status window, press `s`
 to stage and `u` to unstage the selected item. Commit and push are explicit
@@ -240,15 +241,15 @@ Type a trigger, select the snippet using Tab / Shift-Tab, and accept it with
 Enter. Tab / Shift-Tab jump between placeholders when completion is closed.
 Ctrl+J expands a matching snippet directly or jumps to its next placeholder in insert/select mode.
 
-| Filetype | Custom triggers |
-| --- | --- |
-| python | `pydef`, `pymain`, `pandas`, `numpy`, `pyplot`, `pyread` |
-| r | `rfun`, `tidy`, `rread`, `rpipe`, `rplot`, `rsummary` |
-| lua | `luafun`, `nmap`, `ncmd` |
-| markdown | `mdlink`, `mdtable`, `mdcode` |
-| tex | `txeq`, `txfig`, `txsec` |
-| yaml | `ymlkv`, `qhtml`, `qexecute` |
-| quarto | `qdoc`, `qpy`, `qr`, `qlua`, `qfig`, `qcallout`, `qcite`, `qref` |
+| Filetype | Custom triggers                                                  |
+| -------- | ---------------------------------------------------------------- |
+| python   | `pydef`, `pymain`, `pandas`, `numpy`, `pyplot`, `pyread`         |
+| r        | `rfun`, `tidy`, `rread`, `rpipe`, `rplot`, `rsummary`            |
+| lua      | `luafun`, `nmap`, `ncmd`                                         |
+| markdown | `mdlink`, `mdtable`, `mdcode`                                    |
+| tex      | `txeq`, `txfig`, `txsec`                                         |
+| yaml     | `ymlkv`, `qhtml`, `qexecute`                                     |
+| quarto   | `qdoc`, `qpy`, `qr`, `qlua`, `qfig`, `qcallout`, `qcite`, `qref` |
 
 Quarto uses Treesitter to select the snippet filetype at the cursor; Python,
 R, Lua and YAML snippets are loaded for their embedded regions. Markdown and
@@ -266,11 +267,11 @@ Jupyter or knitr environment separately. Open a `.qmd` file to use Quarto's
 Markdown highlighting and Otter's embedded Python, R, Lua and YAML LSP support
 (using the existing manually installed servers).
 
-| Key (normal mode in Quarto) | Action |
-| --- | --- |
-| Space qp | Preview |
-| Space qc | Close preview |
-| Space qr | Save and render in a terminal split |
+| Key (normal mode in Quarto) | Action                              |
+| --------------------------- | ----------------------------------- |
+| Space qp                    | Preview                             |
+| Space qc                    | Close preview                       |
+| Space qr                    | Save and render in a terminal split |
 
 YAML Language Server is also used for the YAML front matter in `.qmd` files through Otter, and for standalone YAML files such as `_quarto.yml` and `_metadata.yml`. Install it with `npm install -g yaml-language-server` and restart Neovim. Generic YAML completion, hover and validation are enabled; Quarto-specific schema completion is not configured.
 
@@ -304,26 +305,25 @@ No interactive code runner is installed by default.
 
 The entry point `init.lua` loads the configuration modules in order. Edit the relevant module directly. Optional plugins can be enabled in `lua/config/optional.lua`.
 
-| Module under `lua/config/` | Purpose |
-| --- | --- |
-| `options.lua` | Editor settings |
-| `keymaps.lua` | Core mappings, diagnostics and autocmds |
-| `pack.lua` | Plugin build hooks and GitHub URL helper |
-| `ui.lua` | Theme, statusline and editing helpers |
-| `git.lua` | Gitsigns, Fugitive and Telescope Git mappings |
-| `telescope.lua` | Search and LSP navigation |
-| `lsp.lua` | Six manually installed language servers |
-| `formatting.lua` | Conform and external formatters |
-| `autopairs.lua` | Automatic bracket and quote pairing |
-| `snippets.lua` | LuaSnip, friendly-snippets and custom snippet loading |
-| `completion.lua` | Blink completion |
-| `quarto.lua` | Quarto editing, preview, render and embedded language support |
-| `treesitter.lua` | Parsers and syntax highlighting |
-| `optional.lua` | Optional plugins and custom modules |
+| Module under `lua/config/` | Purpose                                                       |
+| -------------------------- | ------------------------------------------------------------- |
+| `options.lua`              | Editor settings                                               |
+| `keymaps.lua`              | Core mappings, diagnostics and autocmds                       |
+| `pack.lua`                 | Plugin build hooks and GitHub URL helper                      |
+| `ui.lua`                   | Theme, statusline and editing helpers                         |
+| `git.lua`                  | Gitsigns, Fugitive and Telescope Git mappings                 |
+| `telescope.lua`            | Search and LSP navigation                                     |
+| `lsp.lua`                  | Six manually installed language servers                       |
+| `formatting.lua`           | Conform and external formatters                               |
+| `autopairs.lua`            | Automatic bracket and quote pairing                           |
+| `snippets.lua`             | LuaSnip, friendly-snippets and custom snippet loading         |
+| `completion.lua`           | Blink completion                                              |
+| `quarto.lua`               | Quarto editing, preview, render and embedded language support |
+| `treesitter.lua`           | Parsers and syntax highlighting                               |
+| `optional.lua`             | Optional plugins and custom modules                           |
 
 > [!NOTE]
 > For more information about a particular plugin check its repository's documentation.
-
 
 ### Getting Started
 
@@ -331,12 +331,12 @@ The entry point `init.lua` loads the configuration modules in order. Edit the re
 
 ### FAQ
 
-* What should I do if I already have a pre-existing Neovim configuration?
-  * You should back it up and then delete all associated files.
-  * This includes your existing init.lua and the Neovim files in `~/.local`
+- What should I do if I already have a pre-existing Neovim configuration?
+  - You should back it up and then delete all associated files.
+  - This includes your existing init.lua and the Neovim files in `~/.local`
     which can be deleted with `rm -rf ~/.local/share/nvim/`
-* Can I keep my existing configuration in parallel to kickstart?
-  * Yes! You can use [NVIM_APPNAME](https://neovim.io/doc/user/starting.html#%24NVIM_APPNAME)`=nvim-NAME`
+- Can I keep my existing configuration in parallel to kickstart?
+  - Yes! You can use [NVIM_APPNAME](https://neovim.io/doc/user/starting.html#%24NVIM_APPNAME)`=nvim-NAME`
     to maintain multiple configurations. For example, you can install the kickstart
     configuration in `~/.config/nvim-kickstart` and create an alias:
     ```
@@ -346,19 +346,19 @@ The entry point `init.lua` loads the configuration modules in order. Edit the re
     config directory and the matching local directory
     `~/.local/share/nvim-kickstart`. You can apply this approach to any Neovim
     distribution that you would like to try out.
-* What if I want to "uninstall" this configuration:
-  * Remove your config directory and local data directory (for example,
+- What if I want to "uninstall" this configuration:
+  - Remove your config directory and local data directory (for example,
     `~/.config/nvim` and `~/.local/share/nvim`).
-* Why is the kickstart `init.lua` a single file? Wouldn't it make sense to split it into multiple files?
-  * The main purpose of kickstart is to serve as a teaching tool and a reference
+- Why is the kickstart `init.lua` a single file? Wouldn't it make sense to split it into multiple files?
+  - The main purpose of kickstart is to serve as a teaching tool and a reference
     configuration that someone can easily use to `git clone` as a basis for their own.
     As you progress in learning Neovim and Lua, you might consider splitting `init.lua`
     into smaller parts. A fork of kickstart that does this while maintaining the
     same functionality is available here:
-    * [kickstart-modular.nvim](https://github.com/dam9000/kickstart-modular.nvim)
-  * Discussions on this topic can be found here:
-    * [Restructure the configuration](https://github.com/nvim-lua/kickstart.nvim/issues/218)
-    * [Reorganize init.lua into a multi-file setup](https://github.com/nvim-lua/kickstart.nvim/pull/473)
+    - [kickstart-modular.nvim](https://github.com/dam9000/kickstart-modular.nvim)
+  - Discussions on this topic can be found here:
+    - [Restructure the configuration](https://github.com/nvim-lua/kickstart.nvim/issues/218)
+    - [Reorganize init.lua into a multi-file setup](https://github.com/nvim-lua/kickstart.nvim/pull/473)
 
 ### Install Recipes
 
@@ -374,33 +374,41 @@ After installing all the dependencies continue with the [Install Kickstart](#ins
 Install [chocolatey](https://chocolatey.org/install)
 Either follow the instructions on the page or use `winget`,
 Run in cmd as **admin**:
+
 ```
 winget install --accept-source-agreements chocolatey.chocolatey
 ```
+
 </details>
 
 With _Chocolatey_ already installed, use the below. See additional detail for minimal installs or non standard installs.
+
 ```
 choco install -y neovim git ripgrep wget fd unzip gzip tree-sitter visualstudio2026buildtools visualstudio2026-workload-vctools mingw make
 ```
+
 <details><summary>Windows Detail</summary>
 <details><summary>General Dependencies</summary>
 
 ```
 choco install -y neovim git ripgrep wget fd unzip gzip tree-sitter
 ```
+
 </details>
 <details><summary>Windows Microsoft C++ Build Tools</summary>
 
 The tools are required by the `tree-sitter` command line tool which is used by the `nvim-treesitter` plugin. This is the recommended way for a typical Windows install outside of _MSYS2_ , _Git Bash_, etc.
 
 The below installs the base build tools and the [_Microsoft_](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-build-tools?view=visualstudio) recommended _Visual C_ workload and components. Installing it this way is recommended by the _Chocolatey_ package maintainer and allows for easier upgrades, etc. The dependency requires the compiler ( e.g. `cl.exe` ) and header files like `stdlib.h` in the _Windows_ SDK.
+
 ```
 choco install -y visualstudio2026buildtools visualstudio2026-workload-vctools
 ```
+
 <details><summary>Check Previous Install</summary>
 
 If you already are a _Visual Studio_ user with _C_ workloads, you may not require the build tools. You can check your installation with the below to make sure the applicable workload and components are available. It should output something like _Visual Studio Community_ or _Microsoft Visual Studio Build Tools_. If you don't receive any output and you aren't using preview builds, etc, you may need to install the tools.
+
 ```
 powershell -NoExit -Command "& 'C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe' -latest -sort -products * -requires Microsoft.VisualStudio.Workload.VCTools Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.Windows11SDK.26100 -property displayName -format value"
 ```
@@ -411,9 +419,11 @@ If you do not have the `vswhere.exe` binary in that location you can download th
 <details><summary>Minimal Install</summary>
 
 The below will install the minimum required for a successful config. If one wants to upgrade or add additional components, it may be necessary to install the `visualstudio2026-workload-vctools` later or use the _Visual Studio Installer_.
+
 ```
 choco install visualstudio2026buildtools -y --package-parameters "--add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows11SDK.26100"
 ```
+
 </details>
 </details>
 <details><summary>telescope-fzf-native.nvim with Microsoft C++ Build Tools and CMake</summary>
@@ -458,6 +468,7 @@ open a new one so that choco path is set, and run in cmd as **admin**:
 ```
 choco install -y mingw make
 ```
+
 </details>
 </details>
 </details>
@@ -470,9 +481,11 @@ sudo add-apt-repository ppa:neovim-ppa/unstable -y
 sudo apt update
 sudo apt install make gcc ripgrep fd-find tree-sitter-cli unzip git xclip neovim
 ```
+
 </details>
 
 #### Linux Install
+
 <details><summary>Ubuntu Install Steps</summary>
 
 ```
@@ -480,6 +493,7 @@ sudo add-apt-repository ppa:neovim-ppa/unstable -y
 sudo apt update
 sudo apt install make gcc ripgrep fd-find tree-sitter-cli unzip git xclip neovim
 ```
+
 </details>
 <details><summary>Debian Install Steps</summary>
 
@@ -497,12 +511,14 @@ sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz
 # make it available in /usr/local/bin, distro installs to /usr/bin
 sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/
 ```
+
 </details>
 <details><summary>Fedora Install Steps</summary>
 
 ```
 sudo dnf install -y gcc make git ripgrep fd-find tree-sitter-cli unzip neovim
 ```
+
 </details>
 
 <details><summary>Arch Install Steps</summary>
@@ -510,6 +526,7 @@ sudo dnf install -y gcc make git ripgrep fd-find tree-sitter-cli unzip neovim
 ```
 sudo pacman -S --noconfirm --needed gcc make git ripgrep fd tree-sitter-cli unzip neovim
 ```
+
 </details>
 
 <details><summary>Alpine Install Steps</summary>
@@ -535,7 +552,6 @@ They have been picked for their popularity and because they make installing and 
 neovim to the latest versions easy. You can also find more detail about the
 available methods being discussed
 [here](https://github.com/nvim-lua/kickstart.nvim/issues/1583).
-
 
 <details><summary>Bob</summary>
 

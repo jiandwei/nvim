@@ -43,7 +43,9 @@ end
 
 -- Start the Quarto server without its Linux browser launcher, then hand
 -- the actual URL reported by the server to the Windows default browser.
-local function preview()
+local function preview(opts)
+  opts = opts or {}
+  local args = opts.args or ''
   if vim.fn.executable 'quarto' ~= 1 then
     vim.notify('Install Quarto CLI and add it to PATH', vim.log.levels.WARN)
     return
@@ -52,15 +54,15 @@ local function preview()
   local wsl = vim.env.WSL_DISTRO_NAME ~= nil
     or vim.env.WSL_INTEROP ~= nil
     or vim.uv.os_uname().release:lower():find('microsoft', 1, true) ~= nil
-  if not wsl then return quarto.quartoPreview() end
+  if not wsl then return quarto.quartoPreview { args = args } end
   if vim.fn.executable 'explorer.exe' ~= 1 then
     vim.notify('Windows interop unavailable; check explorer.exe in WSL PATH', vim.log.levels.WARN)
-    return quarto.quartoPreview()
+    return quarto.quartoPreview { args = args }
   end
 
   -- Close the previous server before starting a new preview.
   quarto.quartoClosePreview()
-  quarto.quartoPreview { args = '--no-browser --host 127.0.0.1' }
+  quarto.quartoPreview { args = args .. ' --no-browser --host 127.0.0.1' }
   local term = preview_buffer(buf)
   if not term then return end
   local job = vim.bo[term].channel
@@ -126,3 +128,5 @@ vim.api.nvim_create_autocmd('FileType', {
     end, { buffer = event.buf, desc = 'Render document' })
   end,
 })
+
+return { preview = preview }

@@ -189,14 +189,58 @@ local function open_dashboard(buf)
       end)
     end
 
+    -- Fit the widest line before mini.starter calculates centering. Only
+    -- change displayed text; item actions retain their original paths.
+    local function shorten(text, width, middle)
+      if vim.fn.strdisplaywidth(text) <= width then return text end
+      if width <= 1 then return '…' end
+      local function take(s, limit, from_end)
+        local count = vim.fn.strchars(s)
+        for n = math.min(count, limit), 0, -1 do
+          local part = vim.fn.strcharpart(s, from_end and (count - n) or 0, n)
+          if vim.fn.strdisplaywidth(part) <= limit then return part end
+        end
+        return ''
+      end
+      if not middle then return take(text, width - 1, false) .. '…' end
+      local tail = math.min(12, math.floor((width - 1) / 2))
+      return take(text, width - tail - 1, false) .. '…' .. take(text, tail, true)
+    end
+
+    local function fit_content(content, buf_id)
+      local win = vim.fn.bufwinid(buf_id)
+      if win == -1 then return content end
+      local width = math.max(1, math.min(48, vim.api.nvim_win_get_width(win) - 6))
+      for _, line in ipairs(content) do
+        for _, unit in ipairs(line) do
+          local is_item = unit.type == 'item'
+          local limit = math.max(1, width - (is_item and 2 or 0))
+          local recent = is_item and unit.item.section == 'Recent files'
+          unit.string = shorten(unit.string, limit, recent)
+        end
+      end
+      return content
+    end
+
     starter.setup {
       autoopen = false,
       evaluate_single = false,
-      header = 'N E O V I M\n\nResearch  /  Code  /  Write',
+      header = function()
+        if vim.api.nvim_win_get_width(0) < 48 then return 'N E O V I M\nResearch / Code / Write' end
+        return table.concat({
+          [=[█   █  █████   ███   █   █  ███  █   █]=],
+          [=[██  █  █      █   █  █   █   █   ██ ██]=],
+          [=[█ █ █  ████   █   █  █   █   █   █ █ █]=],
+          [=[█  ██  █      █   █   █ █    █   █   █]=],
+          [=[█   █  █████   ███     █    ███  █   █]=],
+          '',
+          'Research / Code / Write',
+        }, '\n')
+      end,
       items = {
         { name = 'Find files', action = picker('find_files'), section = 'Workspace' },
         { name = 'Search text', action = picker('live_grep'), section = 'Workspace' },
-        { name = 'Recent files', action = picker('oldfiles'), section = 'Workspace' },
+        { name = 'Browse history', action = picker('oldfiles'), section = 'Workspace' },
         { name = 'New file', action = 'enew', section = 'Workspace' },
         { name = 'New Quarto document', action = new_quarto, section = 'Research' },
         {
@@ -204,16 +248,17 @@ local function open_dashboard(buf)
           action = picker('find_files', { find_command = { 'rg', '--files', '-g', '*.bib' }, prompt_title = 'Project bibliographies' }),
           section = 'Research',
         },
-        starter.sections.recent_files(5, false, true),
+        starter.sections.recent_files(5, false, false),
         { name = 'Neovim configuration', action = picker('find_files', { cwd = vim.fn.stdpath 'config', follow = true }), section = 'Editor' },
       },
       content_hooks = {
-        starter.gen_hook.adding_bullet('  '),
+        fit_content,
+        starter.gen_hook.adding_bullet('› '),
         starter.gen_hook.aligning('center', 'center'),
       },
       footer = function()
         local v = vim.version()
-        return ('Neovim %d.%d.%d\nType to filter  |  Up/Down + Enter  |  Ctrl+Q quit'):format(v.major, v.minor, v.patch)
+        return ('Neovim %d.%d.%d\nType to filter | Up/Down + Enter\nCtrl+Q quit'):format(v.major, v.minor, v.patch)
       end,
       silent = true,
     }

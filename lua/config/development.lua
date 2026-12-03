@@ -73,7 +73,7 @@ local servers = {
           forwardSearchAfter = false,
         },
         chktex = {
-          onOpenAndSave = vim.fn.executable 'chktex' == 1,
+          onOpenAndSave = false, -- Check for chktex only when texlab is needed.
           onEdit = false,
         },
         diagnosticsDelay = 300,
@@ -127,15 +127,72 @@ local servers = {
 }
 
 
--- Enable only manually installed language servers on PATH.
-for name, server in pairs(servers) do
-  vim.lsp.config(name, server)
-  local config = vim.lsp.config[name]
-  local cmd = config and config.cmd
-  if type(cmd) == 'table' and type(cmd[1]) == 'string' and vim.fn.executable(cmd[1]) == 1 then
-    vim.lsp.enable(name)
+-- Resolve and enable only the servers needed by the current filetype.
+-- Keep explicit executable names so an empty startup never scans PATH for
+-- every server or resolves every nvim-lspconfig definition.
+local executables = {
+  ty = 'ty',
+  arity = 'arity',
+  marksman = 'marksman',
+  texlab = 'texlab',
+  yamlls = 'yaml-language-server',
+  lua_ls = 'lua-language-server',
+}
+
+local by_filetype = {
+  python = { 'ty' },
+  r = { 'arity' },
+  markdown = { 'marksman' },
+  ['markdown.mdx'] = { 'marksman' },
+  tex = { 'texlab' },
+  plaintex = { 'texlab' },
+  bib = { 'texlab' },
+  yaml = { 'yamlls' },
+  ['yaml.docker-compose'] = { 'yamlls' },
+  ['yaml.gitlab'] = { 'yamlls' },
+  ['yaml.helm-values'] = { 'yamlls' },
+  lua = { 'lua_ls' },
+  -- Otter creates shadow buffers for these languages inside .qmd files.
+  quarto = { 'ty', 'arity', 'lua_ls', 'yamlls' },
+}
+
+local configured = {}
+local function enable_servers(filetype)
+  local names = by_filetype[filetype]
+  if not names then return end
+  local ready = {}
+  for _, name in ipairs(names) do
+    if not configured[name] and vim.fn.executable(executables[name]) == 1 then
+      local server = servers[name]
+      if name == 'texlab' then
+        server.settings.texlab.chktex.onOpenAndSave = vim.fn.executable 'chktex' == 1
+      end
+      vim.lsp.config(name, server)
+      ready[#ready + 1] = name
+    end
   end
+  if #ready == 0 then return end
+  vim.lsp.enable(ready)
+  for _, name in ipairs(ready) do configured[name] = true end
 end
+
+local lsp_group = vim.api.nvim_create_augroup('config-lsp-on-demand', { clear = true })
+-- Prepare Quarto's embedded language servers before its ftplugin activates
+-- Otter, including when the first document is opened from the command line.
+vim.api.nvim_create_autocmd('BufReadPre', {
+  group = lsp_group,
+  pattern = '*.qmd',
+  callback = function() enable_servers 'quarto' end,
+})
+vim.api.nvim_create_autocmd('FileType', {
+  group = lsp_group,
+  pattern = vim.tbl_keys(by_filetype),
+  nested = true,
+  callback = function(event)
+    if vim.bo[event.buf].buftype ~= '' then return end
+    enable_servers(event.match)
+  end,
+})
 
 -- Formatting
 require('conform').setup {

@@ -21,6 +21,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
         require('which-key').add { { '<leader>l', group = 'LaTeX', buffer = event.buf } }
         map('<leader>lb', '<cmd>LspTexlabBuild<CR>', 'Build document')
         map('<leader>lx', '<cmd>LspTexlabCancelBuild<CR>', 'Cancel build')
+        map('<leader>lp', '<cmd>LspTexlabForward<CR>', 'Preview PDF')
       end
     end
     if client and client:supports_method('textDocument/documentHighlight', event.buf) then
@@ -68,9 +69,19 @@ local servers = {
       texlab = {
         build = {
           executable = 'latexmk',
-          args = { '-pdf', '-interaction=nonstopmode', '-synctex=1', '%f' },
+          -- Keep only the final PDF in the project root. SyncTeX is disabled
+          -- because latexmk otherwise writes its sidecar next to the PDF.
+          args = { '-pdf', '-interaction=nonstopmode', '-synctex=0', '-auxdir=temp', '-outdir=.', '-emulate-aux-dir', '%f' },
+          auxDirectory = 'temp',
+          logDirectory = 'temp',
+          pdfDirectory = '.',
           onSave = false,
           forwardSearchAfter = false,
+        },
+        -- Open the resolved project PDF in the system's default viewer.
+        forwardSearch = {
+          executable = 'xdg-open',
+          args = { '%p' },
         },
         chktex = {
           onOpenAndSave = false, -- Check for chktex only when texlab is needed.

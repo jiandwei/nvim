@@ -21,7 +21,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
         require('which-key').add { { '<leader>l', group = 'LaTeX', buffer = event.buf } }
         map('<leader>lb', '<cmd>LspTexlabBuild<CR>', 'Build document')
         map('<leader>lx', '<cmd>LspTexlabCancelBuild<CR>', 'Cancel build')
-        map('<leader>lp', '<cmd>LspTexlabForward<CR>', 'Preview PDF')
+        map('<leader>lp', '<cmd>LspTexlabForward<CR>', 'Preview PDF / SyncTeX')
       end
     end
     if client and client:supports_method('textDocument/documentHighlight', event.buf) then
@@ -78,11 +78,22 @@ local servers = {
       end
       build.auxDirectory = aux
       build.logDirectory = aux
-      build.args = {
-        '-pdf', '-interaction=nonstopmode', '-synctex=0',
-        '-auxdir=' .. aux, '-outdir=.', '-emulate-aux-dir', '%f',
-      }
-      -- /tmp is managed by the OS; keep logs available for diagnosis.
+      build.pdfDirectory = aux
+      -- Preview the temporary PDF next to its SyncTeX data. The build
+      -- wrapper copies only the successfully compiled PDF to the source directory.
+      build.executable = 'sh'
+      build.args = { vim.fn.stdpath('config') .. '/scripts/latex-build.sh', aux, '%f' }
+      if vim.fn.executable 'zathura' == 1 then
+        config.settings.texlab.forwardSearch = {
+          executable = 'zathura',
+          args = {
+            '--synctex-editor-command', 'texlab inverse-search -i "%{input}" -l %{line}',
+            '--synctex-forward', '%l:1:%f', '%p',
+          },
+        }
+        build.forwardSearchAfter = true
+      end
+      -- /tmp is managed by the OS; keep logs and SyncTeX available for the viewer.
     end,
     filetypes = { 'tex', 'plaintex', 'bib' },
     settings = {
@@ -90,7 +101,7 @@ local servers = {
         build = {
           executable = 'latexmk',
           -- The private auxiliary directory is set per client in before_init.
-          args = { '-pdf', '-interaction=nonstopmode', '-synctex=0', '-outdir=.', '%f' },
+          args = { '-pdf', '-interaction=nonstopmode', '-synctex=1', '%f' },
           pdfDirectory = '.',
           onSave = false,
           forwardSearchAfter = false,

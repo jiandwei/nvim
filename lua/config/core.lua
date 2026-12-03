@@ -6,6 +6,9 @@ vim.g.maplocalleader = ' '
 
 vim.g.have_nerd_font = true
 
+-- Enable Neovim's built-in section folding for man pages.
+vim.g.ft_man_folding_enable = 1
+
 vim.o.number = true
 
 vim.o.mouse = 'a'

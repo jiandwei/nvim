@@ -29,7 +29,7 @@ end, {
   nargs = '*',
   complete = function(arglead)
     return vim.tbl_filter(function(name) return vim.startswith(name, arglead) end, {
-      'find_files', 'live_grep', 'buffers', 'help_tags', 'oldfiles', 'git_files', 'diagnostics', 'builtin',
+      'find_files', 'live_grep', 'buffers', 'help_tags', 'man_pages', 'oldfiles', 'git_files', 'diagnostics', 'builtin',
     })
   end,
 })
@@ -52,6 +52,13 @@ local builtin = setmetatable({}, {
   end,
 })
 vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = 'Find help' })
+vim.keymap.set('n', '<leader>sm', function()
+  if vim.fn.executable 'man' ~= 1 or vim.fn.executable 'apropos' ~= 1 then
+    vim.notify('Install man and apropos (man-db) to search manuals', vim.log.levels.WARN)
+    return
+  end
+  builtin.man_pages { sections = { 'ALL' } }
+end, { desc = 'Find man pages' })
 vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = 'Find keymaps' })
 vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = 'Find files' })
 vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = 'Find pickers' })

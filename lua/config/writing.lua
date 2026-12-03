@@ -180,7 +180,17 @@ vim.api.nvim_create_autocmd('FileType', {
 })
 
 -- Markdown and Quarto inline rendering
-vim.g.render_markdown_config = {
+-- The plugin supplies section numbers from the Markdown syntax tree. Keep
+-- them virtual so editing, saving and exporting never duplicate numbering.
+local function heading_number(ctx)
+  if ctx.sections and #ctx.sections == ctx.level then
+    return table.concat(ctx.sections, '.') .. ' '
+  end
+  -- Keep the heading level visible if the parser cannot supply a section.
+  return string.rep('#', ctx.level) .. ' '
+end
+
+local render_markdown_config = {
   enabled = true,
   file_types = { 'markdown', 'quarto', 'rmd' },
   render_modes = { 'n', 'c', 't' },
@@ -191,7 +201,8 @@ vim.g.render_markdown_config = {
   heading = {
     sign = false,
     width = 'full',
-    icons = { '󰲡 ', '󰲣 ', '󰲥 ', '󰲧 ', '󰲩 ', '󰲫 ' },
+    icons = heading_number,
+    position = 'inline',
   },
   code = {
     sign = false,
@@ -234,11 +245,14 @@ vim.g.render_markdown_config = {
   },
 }
 
--- The plugin reads render_markdown_config during packadd and immediately
--- attaches to the current document, including a file opened at startup.
+-- Add the plugin to runtimepath first, then configure it before its
+-- plugin script attaches to the current buffer. Keep the Lua callback
+-- local instead of passing it through vim.g's Vim variable interface.
 local markdown_ready = false
 local function ensure_markdown()
   if markdown_ready then return end
+  vim.cmd.packadd { 'render-markdown.nvim', bang = true }
+  require('render-markdown').setup(render_markdown_config)
   vim.cmd.packadd 'render-markdown.nvim'
   markdown_ready = true
 end

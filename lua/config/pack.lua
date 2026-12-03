@@ -71,6 +71,10 @@ local deferred = {
   ['telescope-ui-select.nvim'] = true,
   ['telescope-fzf-native.nvim'] = true,
   ['render-markdown.nvim'] = true,
+  ['LuaSnip'] = true,
+  ['friendly-snippets'] = true,
+  ['nvim-autopairs'] = true,
+  ['blink-cmp-bibtex'] = true,
 }
 vim.pack.add(plugins, {
   load = function(plug)

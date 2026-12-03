@@ -1,6 +1,0 @@
--- Uncomment only the optional modules you want to load.
--- require 'kickstart.plugins.debug'
--- require 'kickstart.plugins.indent_line'
--- require 'kickstart.plugins.lint'
--- require 'kickstart.plugins.neo-tree'
--- require 'custom.plugins'

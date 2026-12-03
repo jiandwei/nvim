@@ -1,6 +1,4 @@
-local gh = require 'config.pack'
-
-vim.pack.add { gh 'j-hui/fidget.nvim' }
+-- Language servers and diagnostics
 require('fidget').setup {}
 
 vim.api.nvim_create_autocmd('LspAttach', {
@@ -128,7 +126,6 @@ local servers = {
   },
 }
 
-vim.pack.add { gh 'neovim/nvim-lspconfig' }
 
 -- Enable only manually installed language servers on PATH.
 for name, server in pairs(servers) do
@@ -139,3 +136,133 @@ for name, server in pairs(servers) do
     vim.lsp.enable(name)
   end
 end
+
+-- Formatting
+require('conform').setup {
+  notify_on_error = true,
+  format_on_save = function(bufnr)
+    local filetype = vim.bo[bufnr].filetype
+    local conform = require 'conform'
+    if conform.formatters_by_ft[filetype] then
+      return { timeout_ms = filetype == 'quarto' and 12000 or 2000 }
+    end
+    if filetype == 'tex' or filetype == 'plaintex' or filetype == 'bib' then
+      return { timeout_ms = 2000 }
+    end
+  end,
+  default_format_opts = {
+    lsp_format = 'fallback',
+  },
+  formatters_by_ft = {
+    lua = { 'stylua' },
+    python = { 'ruff_format' },
+    r = { 'arity' },
+    c = { 'clang-format' },
+    cpp = { 'clang-format' },
+    go = { 'gofmt' },
+    rust = { 'rustfmt' },
+    javascript = { 'prettier' },
+    javascriptreact = { 'prettier' },
+    typescript = { 'prettier' },
+    typescriptreact = { 'prettier' },
+    json = { 'prettier' },
+    html = { 'prettier' },
+    css = { 'prettier' },
+    yaml = { 'prettier' },
+    markdown = { 'prettier' },
+    quarto = { 'injected', 'quarto_markdown', lsp_format = 'never' },
+    sh = { 'shfmt' },
+    cmake = { 'cmake_format' },
+  },
+  formatters = {
+    quarto_markdown = {
+      condition = function(...) return require('config.quarto_markdown').condition(...) end,
+      format = function(...) return require('config.quarto_markdown').format(...) end,
+      range_args = true,
+    },
+    injected = {
+      options = {
+        lang_to_ext = { r = 'R', yaml = 'yaml' },
+      },
+    },
+    arity = {
+      command = 'arity',
+      args = { 'format', '--stdin-filename', '$FILENAME', '-' },
+      stdin = true,
+    },
+  },
+}
+
+vim.keymap.set({ 'n', 'v' }, '<leader>f', function() require('conform').format { async = true } end, { desc = 'Format buffer' })
+
+-- Tree-sitter parsers and syntax
+vim.treesitter.language.register('markdown', 'quarto')
+
+local ts = require 'nvim-treesitter'
+local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'r', 'latex', 'yaml', 'query', 'vim', 'vimdoc' }
+local installing = {}
+local available
+
+local function treesitter_try_attach(buf, language)
+  if not vim.api.nvim_buf_is_valid(buf) or not vim.api.nvim_buf_is_loaded(buf) then return false end
+  if vim.treesitter.language.get_lang(vim.bo[buf].filetype) ~= language then return false end
+  local ok, attached = pcall(vim.treesitter.language.add, language)
+  if not ok or not attached then return false end
+
+  local started = pcall(vim.treesitter.start, buf, language)
+  if not started then return false end
+  local query_ok, query = pcall(vim.treesitter.query.get, language, 'indents')
+  if query_ok and query then
+    vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  end
+  return true
+end
+
+local function install_missing(languages)
+  local missing = {}
+  for _, lang in ipairs(languages) do
+    if not installing[lang] then
+      installing[lang] = true
+      missing[#missing + 1] = lang
+    end
+  end
+  if #missing == 0 then return end
+  ts.install(missing):await(function(err)
+    vim.schedule(function()
+      for _, lang in ipairs(missing) do installing[lang] = nil end
+      if err then
+        vim.notify('Tree-sitter installation: ' .. tostring(err), vim.log.levels.WARN)
+        return
+      end
+      -- Attach to buffers opened while the installation was running.
+      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.api.nvim_buf_is_loaded(buf) then
+          local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+          if lang and vim.tbl_contains(missing, lang) then treesitter_try_attach(buf, lang) end
+        end
+      end
+    end)
+  end)
+end
+
+-- Check the installed parser list once; do not invoke the installer on
+-- normal starts when the required parsers are already present.
+local installed = {}
+for _, lang in ipairs(ts.get_installed 'parsers') do installed[lang] = true end
+local missing = {}
+for _, lang in ipairs(parsers) do
+  if not installed[lang] then missing[#missing + 1] = lang end
+end
+if #missing > 0 then install_missing(missing) end
+
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('config-treesitter', { clear = true }),
+  callback = function(args)
+    local lang = vim.treesitter.language.get_lang(args.match)
+    if not lang or lang == '' then return end
+    if treesitter_try_attach(args.buf, lang) or installing[lang] then return end
+    -- Only query the supported parser catalog for a missing language.
+    available = available or ts.get_available()
+    if vim.tbl_contains(available, lang) then install_missing { lang } end
+  end,
+})

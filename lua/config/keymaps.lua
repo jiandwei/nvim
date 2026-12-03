@@ -1,5 +1,12 @@
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
-vim.keymap.set({ 'n', 'i' }, '<C-s>', '<cmd>write<CR>', { desc = 'Save file' })
+-- Saving from Insert mode returns to Normal mode (rendered Markdown/Quarto).
+vim.keymap.set('n', '<C-s>', '<cmd>write<CR>', { desc = 'Save file' })
+vim.keymap.set('i', '<C-s>', '<Esc><cmd>write<CR>', { desc = 'Save and return to Normal mode' })
+
+-- Quit the editor safely, prompting for any unsaved buffers.
+vim.keymap.set('n', '<C-q>', '<cmd>confirm qall<CR>', { desc = 'Quit Neovim' })
+vim.keymap.set('i', '<C-q>', '<Esc><cmd>confirm qall<CR>', { desc = 'Quit Neovim' })
+vim.keymap.set('n', '<leader>Q', '<cmd>confirm qall<CR>', { desc = 'Quit Neovim' })
 
 vim.diagnostic.config {
   update_in_insert = false,

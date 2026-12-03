@@ -14,6 +14,14 @@ local function safe_block(node, lines)
   local first, col, last, end_col = node:range()
   if col ~= 0 then return false end
   if end_col == 0 then last = last - 1 end
+
+  -- Keep original blank lines outside the replacement range.
+  while first <= last and not (lines[first + 1] or ''):match('%S') do
+    first = first + 1
+  end
+  while last >= first and not (lines[last + 1] or ''):match('%S') do
+    last = last - 1
+  end
   if last < first then return false end
   for row = first + 1, last + 1 do
     local line = lines[row] or ''
@@ -121,7 +129,7 @@ M.format = function(_, ctx, lines, callback)
     '--embedded-language-formatting', 'off', '--stdin-filepath',
     vim.api.nvim_buf_get_name(ctx.buf) .. '.md',
   }
-  vim.system(args, { stdin = table.concat(input, '\n') .. '\n', text = true, timeout = 4000 }, function(obj)
+  vim.system(args, { stdin = table.concat(input, '\n') .. '\n', text = true, timeout = 8000 }, function(obj)
     vim.schedule(function()
       if obj.code ~= 0 or not obj.stdout then
         return callback('Quarto Markdown: Prettier failed or timed out', nil)

@@ -239,7 +239,7 @@ require('conform').setup {
     local filetype = vim.bo[bufnr].filetype
     local conform = require 'conform'
     if conform.formatters_by_ft[filetype] then
-      return { timeout_ms = filetype == 'quarto' and 12000 or 2000 }
+      return { timeout_ms = filetype == 'quarto' and 20000 or 2000 }
     end
     if filetype == 'bib' then
       return { timeout_ms = 2000 }

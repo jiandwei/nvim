@@ -64,16 +64,33 @@ local servers = {
   marksman = {},
   texlab = {
     cmd = { 'texlab' },
+    before_init = function(_, config)
+      -- mkdtemp creates a private directory atomically (mode 0700).
+      -- Each Texlab workspace/client has its own auxiliary files, even
+      -- when separate projects use identical document names.
+      local aux, err = vim.uv.fs_mkdtemp('/tmp/nvim-latex-XXXXXX')
+      local build = config.settings.texlab.build
+      if not aux then
+        -- Never fall back to writing auxiliary files into the project.
+        build.executable = 'false'
+        vim.notify('Cannot create LaTeX temporary directory: ' .. tostring(err), vim.log.levels.ERROR)
+        return
+      end
+      build.auxDirectory = aux
+      build.logDirectory = aux
+      build.args = {
+        '-pdf', '-interaction=nonstopmode', '-synctex=0',
+        '-auxdir=' .. aux, '-outdir=.', '-emulate-aux-dir', '%f',
+      }
+      -- /tmp is managed by the OS; keep logs available for diagnosis.
+    end,
     filetypes = { 'tex', 'plaintex', 'bib' },
     settings = {
       texlab = {
         build = {
           executable = 'latexmk',
-          -- Keep only the final PDF in the project root. SyncTeX is disabled
-          -- because latexmk otherwise writes its sidecar next to the PDF.
-          args = { '-pdf', '-interaction=nonstopmode', '-synctex=0', '-auxdir=temp', '-outdir=.', '-emulate-aux-dir', '%f' },
-          auxDirectory = 'temp',
-          logDirectory = 'temp',
+          -- The private auxiliary directory is set per client in before_init.
+          args = { '-pdf', '-interaction=nonstopmode', '-synctex=0', '-outdir=.', '%f' },
           pdfDirectory = '.',
           onSave = false,
           forwardSearchAfter = false,

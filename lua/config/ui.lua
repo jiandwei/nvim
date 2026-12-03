@@ -168,3 +168,77 @@ require('which-key').setup {
 vim.keymap.set('n', '<leader>?', function()
   require('which-key').show { global = false }
 end, { desc = 'Show buffer keymaps' })
+
+-- Dashboard: reuse mini.nvim rather than introducing another plugin.
+-- Only initialize the starter module for an interactive empty startup or
+-- when :Dashboard is requested explicitly.
+local dashboard_ready = false
+local function open_dashboard(buf)
+  local starter = require 'mini.starter'
+  if not dashboard_ready then
+    local function picker(name, opts)
+      return function() require('config.search').builtin[name](opts) end
+    end
+
+    local function new_quarto()
+      vim.ui.input({ prompt = 'Quarto file: ', default = 'report.qmd', completion = 'file' }, function(name)
+        if not name or vim.trim(name) == '' then return end
+        name = vim.trim(name)
+        if not name:lower():match('%.qmd$') then name = name .. '.qmd' end
+        vim.cmd.edit(vim.fn.fnameescape(vim.fn.expand(name)))
+      end)
+    end
+
+    starter.setup {
+      autoopen = false,
+      evaluate_single = false,
+      header = 'N E O V I M\n\nResearch  /  Code  /  Write',
+      items = {
+        { name = 'Find files', action = picker('find_files'), section = 'Workspace' },
+        { name = 'Search text', action = picker('live_grep'), section = 'Workspace' },
+        { name = 'Recent files', action = picker('oldfiles'), section = 'Workspace' },
+        { name = 'New file', action = 'enew', section = 'Workspace' },
+        { name = 'New Quarto document', action = new_quarto, section = 'Research' },
+        {
+          name = 'Bibliography files',
+          action = picker('find_files', { find_command = { 'rg', '--files', '-g', '*.bib' }, prompt_title = 'Project bibliographies' }),
+          section = 'Research',
+        },
+        starter.sections.recent_files(5, false, true),
+        { name = 'Neovim configuration', action = picker('find_files', { cwd = vim.fn.stdpath 'config', follow = true }), section = 'Editor' },
+      },
+      content_hooks = {
+        starter.gen_hook.adding_bullet('  '),
+        starter.gen_hook.aligning('center', 'center'),
+      },
+      footer = function()
+        local v = vim.version()
+        return ('Neovim %d.%d.%d\nType to filter  |  Up/Down + Enter  |  Ctrl+Q quit'):format(v.major, v.minor, v.patch)
+      end,
+      silent = true,
+    }
+    dashboard_ready = true
+  end
+  if vim.bo.filetype == 'ministarter' then
+    starter.refresh()
+  else
+    starter.open(buf)
+  end
+end
+
+vim.api.nvim_create_user_command('Dashboard', function() open_dashboard() end, { desc = 'Open Neovim dashboard' })
+
+vim.api.nvim_create_autocmd('VimEnter', {
+  group = vim.api.nvim_create_augroup('config-dashboard', { clear = true }),
+  once = true,
+  nested = true,
+  callback = function()
+    if #vim.api.nvim_list_uis() == 0 or vim.fn.argc() ~= 0 then return end
+    if vim.v.this_session ~= '' or #vim.api.nvim_list_wins() ~= 1 then return end
+    local buf = vim.api.nvim_get_current_buf()
+    if vim.bo[buf].buftype ~= '' or vim.bo[buf].filetype ~= '' or vim.bo[buf].modified then return end
+    if vim.api.nvim_buf_get_name(buf) ~= '' or vim.api.nvim_buf_line_count(buf) ~= 1 then return end
+    if vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] ~= '' then return end
+    open_dashboard(buf)
+  end,
+})

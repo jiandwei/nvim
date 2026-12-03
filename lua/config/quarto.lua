@@ -40,18 +40,10 @@ local function in_wsl()
     or vim.uv.os_uname().release:lower():find('microsoft', 1, true) ~= nil
 end
 
-local function open_browser(target, is_file)
+local function open_browser(target)
   if in_wsl() and vim.fn.executable 'wslview' == 1 then
     if vim.fn.jobstart({ 'wslview', target }, { detach = true }) > 0 then return end
   elseif in_wsl() and vim.fn.executable 'explorer.exe' == 1 then
-    if is_file then
-      local result = vim.system({ 'wslpath', '-w', target }, { text = true }):wait()
-      if result.code ~= 0 then
-        vim.notify('Could not translate HTML path: ' .. target, vim.log.levels.WARN)
-        return
-      end
-      target = vim.trim(result.stdout or '')
-    end
     if vim.fn.jobstart({ 'explorer.exe', target }, { detach = true }) > 0 then return end
   end
   local _, err = vim.ui.open(target)
@@ -130,7 +122,7 @@ local function preview(no_watch)
     opened = true
     vim.schedule(function()
       if preview_buffer(buf) ~= term then return end
-      open_browser((url:gsub(' ', '%%20')), false)
+      open_browser((url:gsub(' ', '%%20')))
       vim.notify('Quarto preview: ' .. url)
     end)
   end)
@@ -152,50 +144,6 @@ local function preview(no_watch)
     return
   end
   vim.api.nvim_buf_set_var(buf, 'quartoOutputBuf', term)
-end
-
--- Render the actual document to HTML and open only a successfully generated
--- output. Quarto reports paths relative to the input document's directory.
-local function render_html()
-  if not quarto_ready() then return end
-  local input = vim.api.nvim_buf_get_name(0)
-  if input == '' then return end
-  vim.cmd.write()
-  local cwd = vim.fs.dirname(input)
-  local output
-  local function capture(line)
-    local path = line:match('^Output created:%s*(.+)$')
-    if path and path:lower():match('%.html?$') then output = path end
-  end
-  local read, flush = line_reader(capture)
-  vim.cmd.split()
-  vim.cmd.enew()
-  local job = vim.fn.jobstart({ 'quarto', 'render', input, '--to', 'html' }, {
-    cwd = cwd,
-    term = true,
-    on_stdout = read,
-    on_exit = function(_, code)
-      flush()
-      vim.schedule(function()
-        if code ~= 0 then
-          vim.notify('Quarto render failed; see the terminal output.', vim.log.levels.ERROR)
-          return
-        end
-        if not output then
-          vim.notify('Quarto did not report an HTML output file.', vim.log.levels.WARN)
-          return
-        end
-        local path = vim.fs.normalize(output:sub(1, 1) == '/' and output or (cwd .. '/' .. output))
-        local stat = vim.uv.fs_stat(path)
-        if not stat or stat.type ~= 'file' then
-          vim.notify('HTML output not found: ' .. path, vim.log.levels.WARN)
-          return
-        end
-        open_browser(path, true)
-      end)
-    end,
-  })
-  if job <= 0 then vim.notify('Could not start Quarto render', vim.log.levels.ERROR) end
 end
 
 quarto.setup {
@@ -221,10 +169,8 @@ vim.api.nvim_create_autocmd('FileType', {
     vim.api.nvim_buf_create_user_command(event.buf, 'QuartoPreview', function() preview(false) end, {})
     vim.api.nvim_buf_create_user_command(event.buf, 'QuartoPreviewNoWatch', function() preview(true) end, {})
     vim.api.nvim_buf_create_user_command(event.buf, 'QuartoClosePreview', function() close_preview(event.buf) end, {})
-    vim.api.nvim_buf_create_user_command(event.buf, 'QuartoOpenHTML', render_html, {})
     require('which-key').add { { '<leader>q', group = 'Quarto', buffer = event.buf } }
     vim.keymap.set('n', '<leader>qp', function() preview(false) end, { buffer = event.buf, desc = 'Preview document' })
-    vim.keymap.set('n', '<leader>qo', render_html, { buffer = event.buf, desc = 'Render and open HTML' })
     vim.keymap.set('n', '<leader>qc', function() close_preview(event.buf) end, { buffer = event.buf, desc = 'Close preview' })
     vim.keymap.set('n', '<leader>qr', function()
       if vim.fn.executable 'quarto' ~= 1 then

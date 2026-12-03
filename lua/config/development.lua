@@ -77,8 +77,7 @@ local servers = {
           onEdit = false,
         },
         diagnosticsDelay = 300,
-        latexFormatter = 'latexindent',
-        latexindent = { modifyLineBreaks = false },
+        latexFormatter = 'none', -- LaTeX formatting is handled by Conform and tex-fmt.
         bibtexFormatter = 'texlab',
         formatterLineLength = 80,
       },
@@ -203,7 +202,7 @@ require('conform').setup {
     if conform.formatters_by_ft[filetype] then
       return { timeout_ms = filetype == 'quarto' and 12000 or 2000 }
     end
-    if filetype == 'tex' or filetype == 'plaintex' or filetype == 'bib' then
+    if filetype == 'bib' then
       return { timeout_ms = 2000 }
     end
   end,
@@ -212,6 +211,8 @@ require('conform').setup {
   },
   formatters_by_ft = {
     lua = { 'stylua' },
+    tex = { 'tex-fmt', lsp_format = 'never' },
+    plaintex = { 'tex-fmt', lsp_format = 'never' },
     python = { 'ruff_format' },
     r = { 'arity' },
     c = { 'clang-format' },

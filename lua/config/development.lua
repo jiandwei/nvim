@@ -300,6 +300,47 @@ local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'mar
 local installing = {}
 local available
 
+-- Native folds are window-local. Start new buffers fully expanded without
+-- resetting folds every time a window is entered.
+vim.o.foldlevelstart = 99
+
+local function configure_folds(buf, language)
+  if not vim.api.nvim_buf_is_valid(buf) or not vim.api.nvim_buf_is_loaded(buf) then return end
+  if vim.bo[buf].buftype ~= '' or vim.bo[buf].filetype == '' then return end
+  local method = 'indent'
+  if language and language ~= '' then
+    local query_ok, query = pcall(vim.treesitter.query.get, language, 'folds')
+    if query_ok and query then
+      local parser_ok, parser = pcall(vim.treesitter.get_parser, buf, language)
+      if parser_ok and parser then method = 'expr' end
+    end
+  end
+
+  for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+    -- [0] applies only to this buffer in the window, not future buffers.
+    local opts = vim.wo[win][0]
+    if not opts.diff then
+      if method == 'expr' and opts.foldexpr ~= 'v:lua.vim.treesitter.foldexpr()' then
+        opts.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+      end
+      if opts.foldmethod ~= method then opts.foldmethod = method end
+      if opts.foldcolumn ~= 'auto:1' then opts.foldcolumn = 'auto:1' end
+    end
+  end
+end
+
+vim.api.nvim_create_autocmd('BufWinEnter', {
+  group = vim.api.nvim_create_augroup('config-folding', { clear = true }),
+  callback = function(args)
+    configure_folds(args.buf, vim.treesitter.language.get_lang(vim.bo[args.buf].filetype))
+  end,
+})
+
+require('which-key').add { { '<leader>z', group = 'Folds' } }
+vim.keymap.set('n', '<leader>zz', 'za', { desc = 'Toggle fold' })
+vim.keymap.set('n', '<leader>zc', 'zM', { desc = 'Close all folds' })
+vim.keymap.set('n', '<leader>zo', 'zR', { desc = 'Open all folds' })
+
 local function treesitter_try_attach(buf, language)
   if not vim.api.nvim_buf_is_valid(buf) or not vim.api.nvim_buf_is_loaded(buf) then return false end
   if vim.treesitter.language.get_lang(vim.bo[buf].filetype) ~= language then return false end
@@ -312,6 +353,8 @@ local function treesitter_try_attach(buf, language)
   if query_ok and query then
     vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
   end
+  -- Also refresh folds when an asynchronously installed parser becomes ready.
+  configure_folds(buf, language)
   return true
 end
 
@@ -356,8 +399,14 @@ vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('config-treesitter', { clear = true }),
   callback = function(args)
     local lang = vim.treesitter.language.get_lang(args.match)
-    if not lang or lang == '' then return end
-    if treesitter_try_attach(args.buf, lang) or installing[lang] then return end
+    if not lang or lang == '' then
+      configure_folds(args.buf, lang)
+      return
+    end
+    if treesitter_try_attach(args.buf, lang) then return end
+    -- Until a parser and fold query are available, keep native indent folds.
+    configure_folds(args.buf, lang)
+    if installing[lang] then return end
     -- Only query the supported parser catalog for a missing language.
     available = available or ts.get_available()
     if vim.tbl_contains(available, lang) then install_missing { lang } end

@@ -70,7 +70,7 @@ require('blink-cmp-bibtex').setup {
 }
 
 vim.keymap.set('n', '<leader>sb', function()
-  require('telescope.builtin').find_files {
+  require('config.search').builtin.find_files {
     find_command = { 'rg', '--files', '-g', '*.bib' },
     prompt_title = 'Project bibliographies',
   }

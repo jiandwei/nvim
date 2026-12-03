@@ -64,6 +64,20 @@ local plugins = {
 if vim.fn.executable 'make' == 1 then
   plugins[#plugins + 1] = gh 'nvim-telescope/telescope-fzf-native.nvim'
 end
-vim.pack.add(plugins)
+-- Keep every plugin registered for native updates, but do not add the
+-- deferred plugins to runtimepath until their feature is actually used.
+local deferred = {
+  ['telescope.nvim'] = true,
+  ['telescope-ui-select.nvim'] = true,
+  ['telescope-fzf-native.nvim'] = true,
+  ['render-markdown.nvim'] = true,
+}
+vim.pack.add(plugins, {
+  load = function(plug)
+    if not deferred[plug.spec.name] then
+      vim.cmd.packadd { args = { plug.spec.name }, bang = vim.v.vim_did_init == 0 }
+    end
+  end,
+})
 
 return gh

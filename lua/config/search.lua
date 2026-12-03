@@ -1,17 +1,54 @@
 -- Telescope search and LSP navigation
-require('telescope').setup {
-  extensions = {
-    ['ui-select'] = { require('telescope.themes').get_dropdown() },
-  },
-}
+local telescope_ready = false
 
-pcall(require('telescope').load_extension, 'fzf')
-pcall(require('telescope').load_extension, 'ui-select')
+local function ensure_telescope()
+  if telescope_ready then return end
+  vim.cmd.packadd 'telescope.nvim'
+  vim.cmd.packadd 'telescope-ui-select.nvim'
+  if vim.fn.executable 'make' == 1 then
+    vim.cmd.packadd 'telescope-fzf-native.nvim'
+  end
 
--- Resolve pickers only when a shortcut is used, rather than on startup.
+  local telescope = require 'telescope'
+  telescope.setup {
+    extensions = {
+      ['ui-select'] = { require('telescope.themes').get_dropdown() },
+    },
+  }
+  pcall(telescope.load_extension, 'fzf')
+  pcall(telescope.load_extension, 'ui-select')
+  telescope_ready = true
+end
+
+-- Keep the normal :Telescope command available even on a fresh session.
+-- The plugin replaces this stub with its own command when packadd runs.
+vim.api.nvim_create_user_command('Telescope', function(opts)
+  ensure_telescope()
+  require('telescope.command').load_command(unpack(opts.fargs))
+end, {
+  nargs = '*',
+  complete = function(arglead)
+    return vim.tbl_filter(function(name) return vim.startswith(name, arglead) end, {
+      'find_files', 'live_grep', 'buffers', 'help_tags', 'oldfiles', 'git_files', 'diagnostics', 'builtin',
+    })
+  end,
+})
+
+-- Preserve Telescope's LSP code-action picker and other vim.ui.select users.
+local original_select = vim.ui.select
+local function lazy_select(...)
+  ensure_telescope()
+  if vim.ui.select == lazy_select then return original_select(...) end
+  return vim.ui.select(...)
+end
+vim.ui.select = lazy_select
+
 local builtin = setmetatable({}, {
   __index = function(_, name)
-    return function(...) return require('telescope.builtin')[name](...) end
+    return function(...)
+      ensure_telescope()
+      return require('telescope.builtin')[name](...)
+    end
   end,
 })
 vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = 'Find help' })
@@ -46,6 +83,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 })
 
 vim.keymap.set('n', '<leader>/', function()
+  ensure_telescope()
   builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
     winblend = 10,
     previewer = false,
@@ -126,3 +164,5 @@ map('n', '<leader>gb', builtin.git_branches, { desc = 'Find branches' })
 map('n', '<leader>gl', builtin.git_commits, { desc = 'Find commits' })
 map('n', '<leader>gL', builtin.git_bcommits, { desc = 'Find file commits' })
 map('n', '<leader>gt', builtin.git_stash, { desc = 'Find stashes' })
+
+return { builtin = builtin }

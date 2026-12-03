@@ -180,7 +180,7 @@ vim.api.nvim_create_autocmd('FileType', {
 })
 
 -- Markdown and Quarto inline rendering
-require('render-markdown').setup {
+vim.g.render_markdown_config = {
   enabled = true,
   file_types = { 'markdown', 'quarto', 'rmd' },
   render_modes = { 'n', 'c', 't' },
@@ -233,6 +233,34 @@ require('render-markdown').setup {
     },
   },
 }
+
+-- The plugin reads render_markdown_config during packadd and immediately
+-- attaches to the current document, including a file opened at startup.
+local markdown_ready = false
+local function ensure_markdown()
+  if markdown_ready then return end
+  vim.cmd.packadd 'render-markdown.nvim'
+  markdown_ready = true
+end
+
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('config-markdown-render', { clear = true }),
+  pattern = { 'markdown', 'quarto', 'rmd' },
+  callback = ensure_markdown,
+})
+
+-- Retain the command when invoked before opening a Markdown document.
+vim.api.nvim_create_user_command('RenderMarkdown', function(opts)
+  ensure_markdown()
+  require('render-markdown.core.command').command(opts)
+end, {
+  nargs = '*',
+  complete = function(arglead)
+    return vim.tbl_filter(function(name) return vim.startswith(name, arglead) end, {
+      'enable', 'disable', 'toggle', 'preview', 'set', 'set_buf',
+    })
+  end,
+})
 
 -- Preview is separate from automatic inline rendering.
 vim.api.nvim_create_autocmd('FileType', {

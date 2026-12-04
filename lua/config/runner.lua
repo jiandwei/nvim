@@ -23,7 +23,7 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/nvim-run.XXXXXXXX") || exit 1
 trap 'rm -rf -- "$tmp"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-"$1" "$2" -o "$tmp/program" && "$tmp/program"
+"$1" "$2" -o "$tmp/program" -lm && "$tmp/program"
 ]]
 
 local function command(ft, file)

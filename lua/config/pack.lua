@@ -67,6 +67,9 @@ end
 -- Keep every plugin registered for native updates, but do not add the
 -- deferred plugins to runtimepath until their feature is actually used.
 local deferred = {
+  ['conform.nvim'] = true,
+  ['fidget.nvim'] = true,
+  ['gitsigns.nvim'] = true,
   ['telescope.nvim'] = true,
   ['telescope-ui-select.nvim'] = true,
   ['telescope-fzf-native.nvim'] = true,

@@ -111,52 +111,78 @@ vim.keymap.set(
 
 vim.keymap.set('n', '<leader>sn', function() builtin.find_files { cwd = vim.fn.stdpath 'config', follow = true } end, { desc = 'Find Neovim files' })
 
--- Git integration
-local gitsigns = require 'gitsigns'
-gitsigns.setup {
-  signs = {
-    add = { text = '+' }, ---@diagnostic disable-line: missing-fields
-    change = { text = '~' }, ---@diagnostic disable-line: missing-fields
-    delete = { text = '_' }, ---@diagnostic disable-line: missing-fields
-    topdelete = { text = '‾' }, ---@diagnostic disable-line: missing-fields
-    changedelete = { text = '~' }, ---@diagnostic disable-line: missing-fields
-  },
-  on_attach = function(bufnr)
-    vim.keymap.set('n', ']c', function()
-      if vim.wo.diff then
-        vim.cmd.normal { ']c', bang = true }
-      else
-        gitsigns.nav_hunk 'next'
-      end
-    end, { desc = 'Next Git change', buffer = bufnr })
+-- Git integration: defer setup until a named file or an explicit command.
+local gitsigns_ready = false
+local function ensure_gitsigns()
+  if gitsigns_ready then return true end
+  if vim.fn.executable 'git' ~= 1 then return false end
+  vim.cmd.packadd 'gitsigns.nvim'
+  local gitsigns = require 'gitsigns'
+  gitsigns.setup {
+    signs = {
+      add = { text = '+' }, ---@diagnostic disable-line: missing-fields
+      change = { text = '~' }, ---@diagnostic disable-line: missing-fields
+      delete = { text = '_' }, ---@diagnostic disable-line: missing-fields
+      topdelete = { text = '‾' }, ---@diagnostic disable-line: missing-fields
+      changedelete = { text = '~' }, ---@diagnostic disable-line: missing-fields
+    },
+    on_attach = function(bufnr)
+      vim.keymap.set('n', ']c', function()
+        if vim.wo.diff then
+          vim.cmd.normal { ']c', bang = true }
+        else
+          gitsigns.nav_hunk 'next'
+        end
+      end, { desc = 'Next Git change', buffer = bufnr })
+  
+      vim.keymap.set('n', '[c', function()
+        if vim.wo.diff then
+          vim.cmd.normal { '[c', bang = true }
+        else
+          gitsigns.nav_hunk 'prev'
+        end
+      end, { desc = 'Previous Git change', buffer = bufnr })
+  
+      vim.keymap.set('v', '<leader>hs', function() gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'Stage hunk', buffer = bufnr })
+      vim.keymap.set('v', '<leader>hr', function() gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'Reset hunk', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hs', gitsigns.stage_hunk, { desc = 'Stage hunk', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hr', gitsigns.reset_hunk, { desc = 'Reset hunk', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hS', gitsigns.stage_buffer, { desc = 'Stage file', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hR', gitsigns.reset_buffer, { desc = 'Reset file', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hp', gitsigns.preview_hunk, { desc = 'Preview hunk', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hi', gitsigns.preview_hunk_inline, { desc = 'Preview hunk inline', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hb', function() gitsigns.blame_line { full = true } end, { desc = 'Blame line', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hd', gitsigns.diffthis, { desc = 'Diff against index', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hD', function() gitsigns.diffthis 'HEAD' end, { desc = 'Diff against HEAD', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hQ', function() gitsigns.setqflist 'all' end, { desc = 'List repository hunks', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hq', gitsigns.setqflist, { desc = 'List file hunks', buffer = bufnr })
+      vim.keymap.set('n', '<leader>tb', gitsigns.toggle_current_line_blame, { desc = 'Toggle line blame', buffer = bufnr })
+      vim.keymap.set('n', '<leader>tw', gitsigns.toggle_word_diff, { desc = 'Toggle word diff', buffer = bufnr })
+      vim.keymap.set({ 'o', 'x' }, 'ih', gitsigns.select_hunk, { desc = 'Select hunk', buffer = bufnr })
+    end,
+  }
+  gitsigns_ready = true
+  return true
+end
 
-    vim.keymap.set('n', '[c', function()
-      if vim.wo.diff then
-        vim.cmd.normal { '[c', bang = true }
-      else
-        gitsigns.nav_hunk 'prev'
-      end
-    end, { desc = 'Previous Git change', buffer = bufnr })
-
-    vim.keymap.set('v', '<leader>hs', function() gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'Stage hunk', buffer = bufnr })
-    vim.keymap.set('v', '<leader>hr', function() gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'Reset hunk', buffer = bufnr })
-    vim.keymap.set('n', '<leader>hs', gitsigns.stage_hunk, { desc = 'Stage hunk', buffer = bufnr })
-    vim.keymap.set('n', '<leader>hr', gitsigns.reset_hunk, { desc = 'Reset hunk', buffer = bufnr })
-    vim.keymap.set('n', '<leader>hS', gitsigns.stage_buffer, { desc = 'Stage file', buffer = bufnr })
-    vim.keymap.set('n', '<leader>hR', gitsigns.reset_buffer, { desc = 'Reset file', buffer = bufnr })
-    vim.keymap.set('n', '<leader>hp', gitsigns.preview_hunk, { desc = 'Preview hunk', buffer = bufnr })
-    vim.keymap.set('n', '<leader>hi', gitsigns.preview_hunk_inline, { desc = 'Preview hunk inline', buffer = bufnr })
-    vim.keymap.set('n', '<leader>hb', function() gitsigns.blame_line { full = true } end, { desc = 'Blame line', buffer = bufnr })
-    vim.keymap.set('n', '<leader>hd', gitsigns.diffthis, { desc = 'Diff against index', buffer = bufnr })
-    vim.keymap.set('n', '<leader>hD', function() gitsigns.diffthis 'HEAD' end, { desc = 'Diff against HEAD', buffer = bufnr })
-    vim.keymap.set('n', '<leader>hQ', function() gitsigns.setqflist 'all' end, { desc = 'List repository hunks', buffer = bufnr })
-    vim.keymap.set('n', '<leader>hq', gitsigns.setqflist, { desc = 'List file hunks', buffer = bufnr })
-    vim.keymap.set('n', '<leader>tb', gitsigns.toggle_current_line_blame, { desc = 'Toggle line blame', buffer = bufnr })
-    vim.keymap.set('n', '<leader>tw', gitsigns.toggle_word_diff, { desc = 'Toggle word diff', buffer = bufnr })
-    vim.keymap.set({ 'o', 'x' }, 'ih', gitsigns.select_hunk, { desc = 'Select hunk', buffer = bufnr })
+vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufNewFile', 'BufWritePost' }, {
+  group = vim.api.nvim_create_augroup('config-gitsigns-on-demand', { clear = true }),
+  callback = function(event)
+    if vim.bo[event.buf].buftype == '' and vim.api.nvim_buf_get_name(event.buf) ~= '' then
+      ensure_gitsigns()
+    end
   end,
-}
+})
 
+vim.api.nvim_create_user_command('Gitsigns', function(opts)
+  if not ensure_gitsigns() then
+    vim.notify('Install git to use Gitsigns', vim.log.levels.WARN)
+    return
+  end
+  local cmd = { args = opts.fargs }
+  if opts.range > 0 then cmd.range = { opts.line1, opts.line2 } end
+  vim.cmd.Gitsigns(cmd)
+end, { nargs = '*', range = true, desc = 'Git signs and hunks' })
 
 local map = vim.keymap.set
 map('n', '<leader>gg', '<cmd>Git<CR>', { desc = 'Open status' })

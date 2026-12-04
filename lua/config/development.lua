@@ -1,5 +1,11 @@
 -- Language servers and diagnostics
-require('fidget').setup {}
+local fidget_ready = false
+local function ensure_fidget()
+  if fidget_ready then return end
+  vim.cmd.packadd 'fidget.nvim'
+  require('fidget').setup {}
+  fidget_ready = true
+end
 
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
@@ -250,6 +256,8 @@ local function enable_servers(filetype)
     end
   end
   if #ready == 0 then return end
+  ensure_fidget()
+  require 'config.hover'
   vim.lsp.enable(ready)
   for _, name in ipairs(ready) do configured[name] = true end
 end
@@ -272,19 +280,10 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- Formatting
-require('conform').setup {
+-- Formatting: load Conform on first save/format request, not at startup.
+local conform_ready = false
+local format_config = {
   notify_on_error = true,
-  format_on_save = function(bufnr)
-    local filetype = vim.bo[bufnr].filetype
-    local conform = require 'conform'
-    if conform.formatters_by_ft[filetype] then
-      return { timeout_ms = filetype == 'quarto' and 20000 or 2000 }
-    end
-    if filetype == 'bib' then
-      return { timeout_ms = 2000 }
-    end
-  end,
   default_format_opts = {
     lsp_format = 'fallback',
   },
@@ -331,15 +330,55 @@ require('conform').setup {
   },
 }
 
-vim.keymap.set({ 'n', 'v' }, '<leader>f', function() require('conform').format { async = true } end, { desc = 'Format buffer' })
+local function ensure_conform()
+  if not conform_ready then
+    vim.cmd.packadd 'conform.nvim'
+    require('conform').setup(format_config)
+    conform_ready = true
+  end
+  return require 'conform'
+end
+
+vim.api.nvim_create_autocmd('BufWritePre', {
+  group = vim.api.nvim_create_augroup('config-format-on-save', { clear = true }),
+  callback = function(event)
+    local ft = vim.bo[event.buf].filetype
+    if not format_config.formatters_by_ft[ft] and ft ~= 'bib' then return end
+    ensure_conform().format {
+      bufnr = event.buf,
+      timeout_ms = ft == 'quarto' and 20000 or 2000,
+      async = false,
+    }
+  end,
+})
+
+-- Expose the same command even before a file has been formatted.
+vim.api.nvim_create_user_command('ConformInfo', function()
+  ensure_conform()
+  require('conform.health').show_window()
+end, { desc = 'Show information about Conform formatters' })
+
+vim.keymap.set({ 'n', 'v' }, '<leader>f', function() ensure_conform().format { async = true } end, { desc = 'Format buffer' })
 
 -- Tree-sitter parsers and syntax
 vim.treesitter.language.register('markdown', 'quarto')
 
-local ts = require 'nvim-treesitter'
-local parsers = { 'bash', 'c', 'cpp', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'r', 'latex', 'yaml', 'toml', 'query', 'vim', 'vimdoc' }
 local installing = {}
 local available
+local ts
+local function treesitter()
+  if not ts then ts = require 'nvim-treesitter' end
+  return ts
+end
+
+-- Related parsers are needed even without a standalone buffer (injections).
+local related_parsers = {
+  markdown = { 'markdown_inline', 'html', 'yaml', 'latex' },
+  lua = { 'luadoc' },
+  vim = { 'query' },
+  quarto = { 'markdown_inline', 'html', 'yaml', 'latex', 'python', 'r', 'lua' },
+  rmd = { 'markdown_inline', 'html', 'yaml', 'latex', 'r' },
+}
 
 -- Native folds are window-local. Start new buffers fully expanded without
 -- resetting folds every time a window is entered.
@@ -408,7 +447,7 @@ local function install_missing(languages)
     end
   end
   if #missing == 0 then return end
-  ts.install(missing):await(function(err)
+  treesitter().install(missing):await(function(err)
     vim.schedule(function()
       for _, lang in ipairs(missing) do installing[lang] = nil end
       if err then
@@ -426,30 +465,33 @@ local function install_missing(languages)
   end)
 end
 
--- Check the installed parser list once; do not invoke the installer on
--- normal starts when the required parsers are already present.
-local installed = {}
-for _, lang in ipairs(ts.get_installed 'parsers') do installed[lang] = true end
-local missing = {}
-for _, lang in ipairs(parsers) do
-  if not installed[lang] then missing[#missing + 1] = lang end
+-- Only discover/install parsers for a real filetype, including injections.
+-- Installed parsers attach immediately; missing ones are installed asynchronously.
+local function install_for(ft, lang, attached)
+  local missing = {}
+  local function add(name)
+    if installing[name] then return end
+    local ok, present = pcall(vim.treesitter.language.add, name)
+    if ok and present then return end
+    available = available or treesitter().get_available()
+    if vim.tbl_contains(available, name) then missing[#missing + 1] = name end
+  end
+  if not attached then add(lang) end
+  for _, name in ipairs(related_parsers[ft] or related_parsers[lang] or {}) do add(name) end
+  if #missing > 0 then install_missing(missing) end
 end
-if #missing > 0 then install_missing(missing) end
 
 vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('config-treesitter', { clear = true }),
   callback = function(args)
+    if vim.bo[args.buf].buftype ~= '' then return end
     local lang = vim.treesitter.language.get_lang(args.match)
     if not lang or lang == '' then
       configure_folds(args.buf, lang)
       return
     end
-    if treesitter_try_attach(args.buf, lang) then return end
-    -- Until a parser and fold query are available, keep native indent folds.
-    configure_folds(args.buf, lang)
-    if installing[lang] then return end
-    -- Only query the supported parser catalog for a missing language.
-    available = available or ts.get_available()
-    if vim.tbl_contains(available, lang) then install_missing { lang } end
+    local attached = treesitter_try_attach(args.buf, lang)
+    if not attached then configure_folds(args.buf, lang) end
+    install_for(args.match, lang, attached)
   end,
 })

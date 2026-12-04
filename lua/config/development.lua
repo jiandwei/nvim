@@ -63,7 +63,11 @@ local servers = {
   },
   marksman = {},
   clangd = {
-    cmd = { 'clangd' },
+    cmd = {
+      'clangd',
+      -- Allow only system GCC-compatible drivers to report target and includes.
+      '--query-driver=/usr/bin/gcc,/usr/bin/g++,/usr/bin/cc,/usr/bin/c++,/usr/bin/gcc-*,/usr/bin/g++-*,/usr/bin/*-linux-gnu-gcc,/usr/bin/*-linux-gnu-g++,/usr/bin/*-linux-gnu-gcc-*,/usr/bin/*-linux-gnu-g++-*',
+    },
     filetypes = { 'c', 'cpp' },
     root_markers = { 'compile_commands.json', 'compile_flags.txt', '.clangd', '.clang-tidy', '.clang-format', 'CMakeLists.txt', 'configure.ac', '.git' },
     workspace_required = false,

@@ -26,12 +26,30 @@ trap 'exit 143' TERM
 "$1" "$2" -o "$tmp/program" -lm && "$tmp/program"
 ]]
 
+-- Standalone Rust files use the same temporary-output policy as C/C++.
+-- Keep Rust 2021 consistent with Conform's default outside Cargo projects.
+local compile_rust = [[
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/nvim-run.XXXXXXXX") || exit 1
+trap 'rm -rf -- "$tmp"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+rustc --edition=2021 --crate-name nvim_run "$1" -o "$tmp/program" && "$tmp/program"
+]]
+
 local function command(ft, file)
   local dir = vim.fs.dirname(file)
   if ft == 'c' or ft == 'cpp' then
     local compiler = ft == 'c' and 'gcc' or 'g++'
     if not executable(compiler) then return nil, nil, 'Install ' .. compiler end
     return { 'sh', '-c', compile, 'nvim-run', compiler, file }, dir
+  elseif ft == 'rust' then
+    local root = project_root(dir, { 'Cargo.toml' })
+    if root then
+      if not executable 'cargo' then return nil, nil, 'Install cargo or add it to PATH' end
+      return { 'cargo', 'run', '--manifest-path', vim.fs.joinpath(root, 'Cargo.toml') }, root
+    end
+    if not executable 'rustc' then return nil, nil, 'Install rustc or add it to PATH' end
+    return { 'sh', '-c', compile_rust, 'nvim-run', file }, dir
   elseif ft == 'r' then
     local root = project_root(dir, { 'uvr.toml', 'uvr.lock' })
     if root then

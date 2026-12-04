@@ -62,6 +62,8 @@ vim.api.nvim_create_autocmd('LspAttach', {
 ---@type table<string, vim.lsp.Config>
 local servers = {
   ty = {},
+  -- Keep nvim-lspconfig's Cargo workspace detection and XDG-aware paths.
+  rust_analyzer = {},
   arity = {
     cmd = { 'arity', 'lsp' },
     filetypes = { 'r' },
@@ -192,6 +194,7 @@ local servers = {
 -- every server or resolves every nvim-lspconfig definition.
 local executables = {
   ty = 'ty',
+  rust_analyzer = 'rust-analyzer',
   arity = 'arity',
   marksman = 'marksman',
   clangd = 'clangd',
@@ -203,6 +206,7 @@ local executables = {
 
 local by_filetype = {
   python = { 'ty' },
+  rust = { 'rust_analyzer' },
   c = { 'clangd' },
   cpp = { 'clangd' },
   r = { 'arity' },

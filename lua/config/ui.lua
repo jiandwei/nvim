@@ -109,21 +109,6 @@ if vim.g.have_nerd_font then
   MiniIcons.mock_nvim_web_devicons()
 end
 
-local ai = require 'mini.ai'
-local ts_object = ai.gen_spec.treesitter
-ai.setup {
-  n_lines = 500,
-  custom_textobjects = {
-    -- Keep the builtin f (function call) and a (argument) objects.
-    F = ts_object { a = '@function.outer', i = '@function.inner' },
-    c = ts_object { a = '@class.outer', i = '@class.inner' },
-    o = ts_object {
-      a = { '@conditional.outer', '@loop.outer' },
-      i = { '@conditional.inner', '@loop.inner' },
-    },
-  },
-}
-
 require('mini.surround').setup()
 
 local statusline = require 'mini.statusline'

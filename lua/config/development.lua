@@ -62,6 +62,12 @@ local servers = {
     root_markers = { '.arity.toml', 'arity.toml', 'DESCRIPTION', '.git' },
   },
   marksman = {},
+  taplo = {
+    cmd = { 'taplo', 'lsp', 'stdio' },
+    filetypes = { 'toml' },
+    root_markers = { '.taplo.toml', 'taplo.toml', '.git' },
+    workspace_required = false,
+  },
   texlab = {
     cmd = { 'texlab' },
     before_init = function(_, config)
@@ -172,6 +178,7 @@ local executables = {
   ty = 'ty',
   arity = 'arity',
   marksman = 'marksman',
+  taplo = 'taplo',
   texlab = 'texlab',
   yamlls = 'yaml-language-server',
   lua_ls = 'lua-language-server',
@@ -186,6 +193,7 @@ local by_filetype = {
   plaintex = { 'texlab' },
   bib = { 'texlab' },
   yaml = { 'yamlls' },
+  toml = { 'taplo' },
   ['yaml.docker-compose'] = { 'yamlls' },
   ['yaml.gitlab'] = { 'yamlls' },
   ['yaml.helm-values'] = { 'yamlls' },
@@ -266,6 +274,7 @@ require('conform').setup {
     html = { 'prettier' },
     css = { 'prettier' },
     yaml = { 'prettier' },
+    toml = { 'taplo' },
     markdown = { 'prettier' },
     quarto = { 'injected', 'quarto_markdown', lsp_format = 'never' },
     sh = { 'shfmt' },
@@ -296,7 +305,7 @@ vim.keymap.set({ 'n', 'v' }, '<leader>f', function() require('conform').format {
 vim.treesitter.language.register('markdown', 'quarto')
 
 local ts = require 'nvim-treesitter'
-local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'r', 'latex', 'yaml', 'query', 'vim', 'vimdoc' }
+local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'r', 'latex', 'yaml', 'toml', 'query', 'vim', 'vimdoc' }
 local installing = {}
 local available
 

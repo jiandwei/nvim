@@ -9,18 +9,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
       vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = desc })
     end
 
-    -- Use the native LSP rename flow (including prepareRename when supported).
-    -- Check the active clients at invocation time for dynamic capabilities.
-    local function rename_symbol()
-      if #vim.lsp.get_clients { bufnr = event.buf, method = 'textDocument/rename' } == 0 then
-        vim.notify('No attached language server supports symbol rename', vim.log.levels.WARN)
-        return
-      end
-      vim.lsp.buf.rename()
-    end
-    map('grn', rename_symbol, 'Rename symbol')
-    map('<leader>rn', rename_symbol, 'Rename symbol')
-    map('<F2>', rename_symbol, 'Rename symbol')
+    map('grn', vim.lsp.buf.rename, 'Rename symbol')
 
     map('gra', vim.lsp.buf.code_action, 'Code action', { 'n', 'x' })
 

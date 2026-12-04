@@ -62,6 +62,12 @@ local servers = {
     root_markers = { '.arity.toml', 'arity.toml', 'DESCRIPTION', '.git' },
   },
   marksman = {},
+  clangd = {
+    cmd = { 'clangd' },
+    filetypes = { 'c', 'cpp' },
+    root_markers = { 'compile_commands.json', 'compile_flags.txt', '.clangd', '.clang-tidy', '.clang-format', 'CMakeLists.txt', 'configure.ac', '.git' },
+    workspace_required = false,
+  },
   taplo = {
     cmd = { 'taplo', 'lsp', 'stdio' },
     filetypes = { 'toml' },
@@ -178,6 +184,7 @@ local executables = {
   ty = 'ty',
   arity = 'arity',
   marksman = 'marksman',
+  clangd = 'clangd',
   taplo = 'taplo',
   texlab = 'texlab',
   yamlls = 'yaml-language-server',
@@ -186,6 +193,8 @@ local executables = {
 
 local by_filetype = {
   python = { 'ty' },
+  c = { 'clangd' },
+  cpp = { 'clangd' },
   r = { 'arity' },
   markdown = { 'marksman' },
   ['markdown.mdx'] = { 'marksman' },
@@ -305,7 +314,7 @@ vim.keymap.set({ 'n', 'v' }, '<leader>f', function() require('conform').format {
 vim.treesitter.language.register('markdown', 'quarto')
 
 local ts = require 'nvim-treesitter'
-local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'r', 'latex', 'yaml', 'toml', 'query', 'vim', 'vimdoc' }
+local parsers = { 'bash', 'c', 'cpp', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'r', 'latex', 'yaml', 'toml', 'query', 'vim', 'vimdoc' }
 local installing = {}
 local available
 

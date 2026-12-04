@@ -199,34 +199,98 @@ local function open_dashboard(buf)
       return take(text, width - tail - 1, false) .. '…' .. take(text, tail, true)
     end
 
-    local function fit_content(content, buf_id)
+    local function dashboard_colors()
+      local light = vim.o.background == 'light'
+      local palette = light and {
+        blue = '#34548a', teal = '#166775', muted = '#617097',
+        rule = '#a8aecb', fg = '#343b58', selection = '#c4d2f0',
+      } or {
+        blue = '#7aa2f7', teal = '#73daca', muted = '#909cba',
+        rule = '#414868', fg = '#c0caf5', selection = '#292e42',
+      }
+      local highlights = {
+        DashboardLogo = { fg = palette.blue, bold = true },
+        DashboardAccent = { fg = palette.teal, bold = true },
+        DashboardRule = { fg = palette.rule },
+        DashboardMeta = { fg = palette.muted },
+        MiniStarterHeader = { fg = palette.blue, bold = true },
+        MiniStarterSection = { fg = palette.teal, bold = true },
+        MiniStarterItem = { fg = palette.fg },
+        MiniStarterItemBullet = { fg = palette.teal },
+        MiniStarterItemPrefix = { fg = palette.blue, bold = true },
+        MiniStarterCurrent = { fg = palette.fg, bg = palette.selection, bold = true },
+        MiniStarterFooter = { fg = palette.muted },
+        MiniStarterInactive = { link = 'Comment' },
+        MiniStarterQuery = { fg = palette.teal, bold = true },
+      }
+      for name, spec in pairs(highlights) do vim.api.nvim_set_hl(0, name, spec) end
+    end
+
+    local function layout(content, buf_id)
       local win = vim.fn.bufwinid(buf_id)
       if win == -1 then return content end
-      local width = math.max(1, math.min(48, vim.api.nvim_win_get_width(win) - 6))
+      local width = math.max(1, math.min(48, vim.api.nvim_win_get_width(win) - 4))
+      local function pad(n) return { string = string.rep(' ', math.max(0, n)), type = 'empty' } end
       for _, line in ipairs(content) do
-        for _, unit in ipairs(line) do
-          local is_item = unit.type == 'item'
-          local limit = math.max(1, width - (is_item and 2 or 0))
-          local recent = is_item and unit.item.section == 'Recent files'
-          unit.string = shorten(unit.string, limit, recent)
+        local unit = line[1]
+        if unit and (unit.type == 'header' or unit.type == 'footer') then
+          unit.string = shorten(unit.string, width, false)
+          if unit.type == 'header' then
+            if unit.string:find('RESEARCH', 1, true) then
+              unit.hl = 'DashboardAccent'
+            elseif unit.string:find('─', 1, true) then
+              unit.hl = 'DashboardRule'
+            else
+              unit.hl = 'DashboardLogo'
+            end
+          else
+            unit.hl = unit.string:find('─', 1, true) and 'DashboardRule' or 'DashboardMeta'
+          end
+          table.insert(line, 1, pad(math.floor((width - vim.fn.strdisplaywidth(unit.string)) / 2)))
+        elseif unit and unit.type == 'section' then
+          unit.string = shorten(unit.string:upper(), width, false)
+          local rest = width - vim.fn.strdisplaywidth(unit.string) - 2
+          if rest > 0 then
+            line[#line + 1] = { string = '  ' .. string.rep('─', rest), type = 'empty', hl = 'DashboardRule' }
+          end
+        else
+          for _, item in ipairs(line) do
+            if item.type == 'item' then
+              item.string = shorten(item.string, math.max(1, width - 2), item.item.section == 'Recent files')
+            end
+          end
         end
       end
       return content
+    end
+
+    local function recent_files()
+      local height = vim.api.nvim_win_get_height(0)
+      local count = height >= 36 and 4 or (height >= 27 and 2 or 1)
+      return starter.sections.recent_files(count, false, function(path)
+        return '  ·  ' .. vim.fn.fnamemodify(vim.fs.dirname(path), ':~:.')
+      end)()
     end
 
     starter.setup {
       autoopen = false,
       evaluate_single = false,
       header = function()
-        if vim.api.nvim_win_get_width(0) < 48 then return 'N E O V I M\nResearch / Code / Write' end
+        local width = vim.api.nvim_win_get_width(0)
+        local height = vim.api.nvim_win_get_height(0)
+        if width < 48 or height < 29 then
+          return 'N E O V I M\nRESEARCH  /  CODE  /  WRITE'
+        end
         return table.concat({
-          [=[█   █  █████   ███   █   █  ███  █   █]=],
-          [=[██  █  █      █   █  █   █   █   ██ ██]=],
-          [=[█ █ █  ████   █   █  █   █   █   █ █ █]=],
-          [=[█  ██  █      █   █   █ █    █   █   █]=],
-          [=[█   █  █████   ███     █    ███  █   █]=],
+          '███╗   ██╗██╗   ██╗██╗███╗   ███╗',
+          '████╗  ██║██║   ██║██║████╗ ████║',
+          '██╔██╗ ██║██║   ██║██║██╔████╔██║',
+          '██║╚██╗██║╚██╗ ██╔╝██║██║╚██╔╝██║',
+          '██║ ╚████║ ╚████╔╝ ██║██║ ╚═╝ ██║',
+          '╚═╝  ╚═══╝  ╚═══╝  ╚═╝╚═╝     ╚═╝',
+          'N E O V I M',
           '',
-          'Research / Code / Write',
+          'RESEARCH  /  CODE  /  WRITE',
         }, '\n')
       end,
       items = {
@@ -240,20 +304,36 @@ local function open_dashboard(buf)
           action = picker('find_files', { find_command = { 'rg', '--files', '-g', '*.bib' }, prompt_title = 'Project bibliographies' }),
           section = 'Research',
         },
-        starter.sections.recent_files(5, false, false),
+        recent_files,
         { name = 'Neovim configuration', action = picker('find_files', { cwd = vim.fn.stdpath 'config', follow = true }), section = 'Editor' },
       },
       content_hooks = {
-        fit_content,
+        starter.gen_hook.indexing('all'),
+        layout,
         starter.gen_hook.adding_bullet('› '),
         starter.gen_hook.aligning('center', 'center'),
       },
       footer = function()
         local v = vim.version()
-        return ('Neovim %d.%d.%d\nType to filter | Up/Down + Enter\nCtrl+Q quit'):format(v.major, v.minor, v.patch)
+        local cwd = vim.fn.fnamemodify(vim.fn.getcwd(), ':~')
+        return table.concat({
+          ('Neovim %d.%d.%d  ·  %s'):format(v.major, v.minor, v.patch, cwd),
+          'Type to filter  ·  Enter to open  ·  Ctrl-Q quit',
+        }, '\n')
       end,
       silent = true,
     }
+    dashboard_colors()
+    vim.api.nvim_create_autocmd('ColorScheme', {
+      group = vim.api.nvim_create_augroup('config-dashboard-colors', { clear = true }),
+      callback = dashboard_colors,
+    })
+    vim.api.nvim_create_autocmd('VimResized', {
+      group = vim.api.nvim_create_augroup('config-dashboard-resize', { clear = true }),
+      callback = function()
+        if vim.bo.filetype == 'ministarter' then starter.refresh() end
+      end,
+    })
     dashboard_ready = true
   end
   if vim.bo.filetype == 'ministarter' then

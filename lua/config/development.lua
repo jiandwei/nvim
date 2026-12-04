@@ -215,14 +215,33 @@ local by_filetype = {
   quarto = { 'ty', 'arity', 'lua_ls', 'yamlls' },
 }
 
+-- Ubuntu may ship versioned clangd binaries without an unversioned alias.
+local function resolve_executable(name)
+  if vim.fn.executable(name) == 1 then return name end
+  if name ~= 'clangd' then return end
+  local best, version = nil, -1
+  for _, path in ipairs(vim.fn.glob('/usr/bin/clangd-*', false, true)) do
+    local n = tonumber(path:match('/clangd%-(%d+)$'))
+    if n and n > version and vim.fn.executable(path) == 1 then
+      best, version = path, n
+    end
+  end
+  return best
+end
+
 local configured = {}
 local function enable_servers(filetype)
   local names = by_filetype[filetype]
   if not names then return end
   local ready = {}
   for _, name in ipairs(names) do
-    if not configured[name] and vim.fn.executable(executables[name]) == 1 then
+    local executable = not configured[name] and resolve_executable(executables[name])
+    if executable then
       local server = servers[name]
+      if name == 'clangd' then
+        server = vim.deepcopy(server)
+        server.cmd[1] = executable
+      end
       if name == 'texlab' then
         server.settings.texlab.chktex.onOpenAndSave = vim.fn.executable 'chktex' == 1
       end

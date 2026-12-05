@@ -46,6 +46,43 @@ local function context(buf, lang)
   return { lang = lang, cwd = cwd, cmd = cmd }
 end
 
+-- Locate the next executable top-level node at or after an exclusive end
+-- position. Ignore comments and Markdown prose; do not execute the next node.
+local function next_statement(parser, language, tree, row, col, document)
+  local best
+  local function consider(t, lang)
+    if not vim.tbl_contains({ 'r', 'python', 'lua' }, lang:lang()) then return end
+    for node in t:root():iter_children() do
+      if node:named() and node:type() ~= 'comment' then
+        local sr, sc, er, ec = node:range()
+        if (sr > row or (sr == row and sc >= col))
+          and (er > sr or ec > sc)
+          and lang:contains({ sr, sc, er, ec })
+          and (not best or sr + 1 < best[1] or (sr + 1 == best[1] and sc < best[2])) then
+          best = { sr + 1, sc }
+        end
+      end
+    end
+  end
+  consider(tree, language)
+  -- When leaving a fenced code block, inspect the remaining injected trees.
+  -- Ordinary source files never require this extra whole-document parse.
+  if not best and document then
+    pcall(function()
+      parser:parse(true)
+      parser:for_each_tree(consider)
+    end)
+  end
+  return best
+end
+
+local function next_lua_line(buf, row)
+  for i, line in ipairs(api.nvim_buf_get_lines(buf, row + 1, -1, false)) do
+    local first = line:find('%S')
+    if first and not line:match('^%s*%-%-') then return { row + i + 1, first - 1 } end
+  end
+end
+
 -- Select one complete top-level statement, including injected code.
 local function statement(buf)
   local pos = api.nvim_win_get_cursor(0)
@@ -53,20 +90,35 @@ local function statement(buf)
   local line = api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ''
   if vim.trim(line) == '' then return end
   local ft = vim.bo[buf].filetype
-  if ft == 'lua' then return 'lua', line end
-  local ok, lang, source, err = pcall(function()
+  if ft == 'lua' then
+    if line:match('^%s*%-%-') then return end
+    return 'lua', line, nil, next_lua_line(buf, row)
+  end
+  local ok, lang, source, err, next_pos = pcall(function()
     local range = { row, (line:find('%S') or 1) - 1, row, #line }
     local parser = vim.treesitter.get_parser(buf)
     parser:parse(range)
     local language = parser:language_for_range(range)
     local name = language:lang()
-    if name == 'lua' then return name, line end
-    if name ~= 'r' and name ~= 'python' then
+    if name ~= 'r' and name ~= 'python' and name ~= 'lua' then
       return nil, nil, 'Place the cursor in R, Python or Lua code'
     end
-    if line:match('^%s*#') then return end
+    if (name == 'lua' and line:match('^%s*%-%-')) or line:match('^%s*#') then return end
     local tree = language:tree_for_range(range)
     if not tree then return nil, nil, 'No syntax tree at the current line' end
+    local document = ft == 'quarto' or ft == 'rmd' or ft == 'markdown'
+    if name == 'lua' then
+      -- Lua retains its existing single-line execution semantics.
+      for i, text in ipairs(api.nvim_buf_get_lines(buf, row + 1, -1, false)) do
+        local r = row + i
+        local first = text:find('%S')
+        if first and not text:match('^%s*%-%-') then
+          if not language:contains({ r, first - 1, r, #text }) then break end
+          return name, line, nil, { r + 1, first - 1 }
+        end
+      end
+      return name, line, nil, next_statement(parser, language, tree, row + 1, 0, document)
+    end
     local chosen
     for node in tree:root():iter_children() do
       if node:named() and node:type() ~= 'comment' then
@@ -84,10 +136,11 @@ local function statement(buf)
     if chosen:has_error() then return nil, nil, 'Finish the incomplete statement before running' end
     local sr, sc, er, ec = chosen:range()
     if not language:contains({ sr, sc, er, ec }) then return nil, nil, 'Statement crosses a code block boundary' end
-    return name, vim.treesitter.get_node_text(chosen, buf)
+    local source = vim.treesitter.get_node_text(chosen, buf)
+    return name, source, nil, next_statement(parser, language, tree, er, ec, document)
   end)
   if not ok then return nil, nil, 'Tree-sitter parser unavailable; check the current filetype' end
-  return lang, source, err
+  return lang, source, err, next_pos
 end
 
 -- Iron's formatter API: transmit one complete R/Python expression without
@@ -140,7 +193,8 @@ end
 function M.line()
   local buf = api.nvim_get_current_buf()
   if vim.bo[buf].buftype ~= '' then return end
-  local lang, source, err = statement(buf)
+  local source_win = api.nvim_get_current_win()
+  local lang, source, err, next_pos = statement(buf)
   if err then warn(err) return end
   if not source then return end
   local ctx, context_err = context(buf, lang)
@@ -171,7 +225,12 @@ function M.line()
       end
       active.ready = true
     end
-    core.send(lang, vim.split(source, '\n', { plain = true }))
+    local sent, send_err = pcall(core.send, lang, vim.split(source, '\n', { plain = true }))
+    if not sent then warn('Iron send failed: ' .. tostring(send_err)) return end
+    if next_pos and api.nvim_win_is_valid(source_win) and api.nvim_win_get_buf(source_win) == buf then
+      api.nvim_win_set_cursor(source_win, next_pos)
+      api.nvim_win_call(source_win, function() vim.cmd.normal { 'zv', bang = true } end)
+    end
     return
   end
   if running(meta) then warn('Close the existing Iron session before using RunLine') return end

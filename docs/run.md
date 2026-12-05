@@ -2,8 +2,10 @@
 
 完整文件使用 Neovim 内置终端异步运行；交互语句执行使用按需加载的 iron.nvim。
 
-- `Space r r` / `:RunCode`：保存并运行当前文件。
-- `Space r l` / `:RunLine`：执行光标所在完整语句（R、Python）或当前行（Lua），保留交互环境。
+- `Ctrl+Shift+Enter` / `Space r r` / `:RunCode`：保存并运行当前文件。
+- `Ctrl+Enter` / `Space r l` / `:RunLine`：执行光标所在完整语句（R、Python）或当前行（Lua），保留交互环境。
+
+两个 Enter 组合键仅在对应的源码文件类型中绑定，支持普通模式和插入模式（执行时返回普通模式），不覆盖已有映射。普通 Enter、Blink.cmp 补全及终端输入保持不变。Ctrl+Enter 也用于 Markdown/Quarto/R Markdown 中受支持的代码块；Ctrl+Shift+Enter 仅用于现有整文件运行器支持的语言，Quarto 仍使用 Space q r 渲染。终端需能区分 <C-CR> 与 <C-S-CR>，否则使用 Space 快捷键。可在普通模式执行 `:lua print(vim.fn.keytrans(vim.fn.getcharstr()))` 后按组合键，检查实际收到的键码。
 - `:RunRepl`：查看交互终端；`:RunReplStop`：结束交互解释器。
 - `Space r o` / `:RunOutput`：查看运行结果，进入结果窗口后按 `i` 可输入。
 - `Space r s` / `:RunStop`：停止当前任务。

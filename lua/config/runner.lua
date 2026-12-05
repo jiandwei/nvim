@@ -172,3 +172,34 @@ require('which-key').add { { '<leader>r', group = 'Run' } }
 vim.keymap.set('n', '<leader>rr', run, { desc = 'Run current file' })
 vim.keymap.set('n', '<leader>ro', show_output, { desc = 'Show code output' })
 vim.keymap.set('n', '<leader>rs', stop, { desc = 'Stop running program' })
+
+-- Modifier-aware Enter shortcuts are local to source buffers. Do not
+-- override an existing binding or the normal Enter completion key.
+local statement_filetypes = { r = true, python = true, lua = true, quarto = true, rmd = true, markdown = true }
+local runnable_filetypes = { c = true, cpp = true, rust = true, r = true, python = true, lua = true, sh = true, zsh = true, fish = true, javascript = true }
+
+local function bind_enter(buf, lhs, command, desc)
+  api.nvim_buf_call(buf, function()
+    for _, mode in ipairs { 'n', 'i' } do
+      if vim.fn.maparg(lhs, mode) == '' then
+        local rhs = (mode == 'i' and '<Esc>' or '') .. '<cmd>' .. command .. '<CR>'
+        vim.keymap.set(mode, lhs, rhs, { buffer = buf, silent = true, desc = desc })
+      end
+    end
+  end)
+end
+
+local filetypes = vim.tbl_deep_extend('force', statement_filetypes, runnable_filetypes)
+api.nvim_create_autocmd('FileType', {
+  group = api.nvim_create_augroup('config-run-enter', { clear = true }),
+  pattern = vim.tbl_keys(filetypes),
+  callback = function(event)
+    if vim.bo[event.buf].buftype ~= '' then return end
+    if statement_filetypes[event.match] then
+      bind_enter(event.buf, '<C-CR>', 'RunLine', 'Run statement and advance')
+    end
+    if runnable_filetypes[event.match] then
+      bind_enter(event.buf, '<C-S-CR>', 'RunCode', 'Run current file')
+    end
+  end,
+})

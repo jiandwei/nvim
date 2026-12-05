@@ -155,7 +155,7 @@ local function stop()
   end
 end
 
--- Load the interactive runner only when it is used.
+-- Load iron.nvim and the statement-selection adapter only when needed.
 local function repl(action)
   return function() require('config.repl')[action]() end
 end

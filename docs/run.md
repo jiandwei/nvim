@@ -1,6 +1,6 @@
 # 运行代码（Linux / WSL）
 
-使用 Neovim 内置终端，异步运行当前文件，无需额外插件。
+完整文件使用 Neovim 内置终端异步运行；交互语句执行使用按需加载的 iron.nvim。
 
 - `Space r r` / `:RunCode`：保存并运行当前文件。
 - `Space r l` / `:RunLine`：执行光标所在完整语句（R、Python）或当前行（Lua），保留交互环境。
@@ -28,10 +28,12 @@ Rust 优先查找最近的 Cargo.toml，在 crate 目录执行 cargo run；独�
 
 ## 逐行执行
 
-`Space r l` 在底部分屏启动或复用一个持久交互解释器，执行当前缓冲区中光标所在完整语句，无需保存，不移动编辑光标。R 使用 R/uvr run，Python 使用 uv run python、.venv 或 python3，Lua 使用 lua -i。每次只保留一个活动 REPL，切换项目或语言前使用 :RunReplStop。完整文件运行终端与交互终端独立。
+`Space r l` 通过 iron.nvim 在底部分屏启动或复用一个持久交互解释器，执行当前缓冲区中光标所在完整语句，无需保存，不移动编辑光标。R 使用 R/uvr run，Python 使用 uv run python、.venv 或 python3，Lua 使用 lua -i。每次只保留一个活动 REPL，切换项目或语言前使用 :RunReplStop。完整文件运行终端与交互终端独立。
 
-R/Python 使用 Tree-sitter 识别当前顶层语句，支持跨行赋值、函数调用、管道、函数定义和完整控制语句。光标在函数体或循环内部时执行所属完整顶层语句，不单独执行局部行；不执行任意选区。语法树缺失或语句不完整时提示，不自动退回到不完整的单行执行。Lua 仍遵循原生单行 REPL 语法。请在解释器空闲、显示主提示符时发送下一行；若程序等待输入，请在终端直接输入。首次启动会等待主提示符，超时请在出现提示符后重试。注释、空行不发送（Lua 注释遵循原生 REPL）。
+R/Python 使用 Tree-sitter 识别当前顶层语句，支持跨行赋值、函数调用、管道、函数定义和完整控制语句。光标在函数体或循环内部时执行所属完整顶层语句，不单独执行局部行；不执行任意选区。语法树缺失或语句不完整时提示，不自动退回到不完整的单行执行。Lua 仍遵循原生单行 REPL 语法。请在解释器空闲、显示主提示符时发送下一行；若程序等待输入，请在终端直接输入。首次启动会等待标准主提示符，15 秒超时请在出现提示符后重试；自定义提示符需恢复默认值。结束 REPL 会关闭其窗口。Linux / WSL 使用 GNU env -C 设置解释器工作目录。注释、空行不发送（Lua 注释遵循原生 REPL）。
 
 Quarto、R Markdown、Markdown 的已解析 R/Python/Lua 注入代码块可使用逐行执行，正文不执行；依赖 Tree-sitter 对应解析器与注入查询。Quarto 原有 `Space q r` 渲染功能不变。
 
 需要对应的外部解释器或编译器在 PATH 中。例如 Ubuntu 的 GCC 工具链可用 `sudo apt install build-essential` 安装。
+
+交互执行由 iron.nvim 管理终端、复用和代码发送，Tree-sitter 适配层负责选择语句范围。R/Python 以转义后的完整表达式发送，保留字符串、缩进和跨行代码。保留现有 arity/ty、Blink.cmp、Conform，不引入 R.nvim 的额外 R 集成。使用本配置的 :RunLine / :RunRepl / :RunReplStop 管理会话，避免与直接启动的 Iron REPL 混用。

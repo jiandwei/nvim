@@ -60,6 +60,7 @@ local plugins = {
   gh 'jmbuhr/otter.nvim',
   gh 'quarto-dev/quarto-nvim',
   gh 'MeanderingProgrammer/render-markdown.nvim',
+  gh 'Vigemus/iron.nvim',
 }
 if vim.fn.executable 'make' == 1 then
   plugins[#plugins + 1] = gh 'nvim-telescope/telescope-fzf-native.nvim'
@@ -67,6 +68,7 @@ end
 -- Keep every plugin registered for native updates, but do not add the
 -- deferred plugins to runtimepath until their feature is actually used.
 local deferred = {
+  ['iron.nvim'] = true,
   ['conform.nvim'] = true,
   ['fidget.nvim'] = true,
   ['gitsigns.nvim'] = true,

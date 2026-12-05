@@ -1,8 +1,11 @@
 -- Iron manages terminal creation, reuse, transport and cleanup.
 local M = {}
 local api = vim.api
+local terminal = require 'config.run_terminal'
 local iron
-local active
+local sessions = {}
+local launching
+local last
 
 local function warn(message)
   vim.notify(message, vim.log.levels.WARN, { title = 'Run statement' })
@@ -145,11 +148,15 @@ end
 
 -- Iron's formatter API: transmit one complete R/Python expression without
 -- changing embedded newlines, indentation or escaped file paths.
+local function quote(code)
+  return '"' .. code:gsub('\\', '\\\\'):gsub('"', '\\"'):gsub('\t', '\\t'):gsub('\r', '\\r'):gsub('\n', '\\n') .. '"'
+end
+
 local function format(lang, lines)
   local code = table.concat(lines, '\n')
   if lang == 'lua' then return { code .. '\r' } end
   if lang == 'python' then code = code .. '\n' end
-  local quoted = '"' .. code:gsub('\\', '\\\\'):gsub('"', '\\"'):gsub('\t', '\\t'):gsub('\r', '\\r'):gsub('\n', '\\n') .. '"'
+  local quoted = quote(code)
   if lang == 'r' then return { 'eval(parse(text=' .. quoted .. '), envir=.GlobalEnv)\r' } end
   return { 'exec(compile(' .. quoted .. ', "<nvim>", "single"))\r' }
 end
@@ -172,8 +179,11 @@ local function setup()
   core.setup {
     config = {
       scope = require('iron.scope').singleton,
-      repl_open_cmd = 'botright 12split',
-      close_window_on_exit = true,
+      repl_open_cmd = function(buf)
+        local lang = launching or vim.bo.filetype
+        return terminal.open(lang, buf)
+      end,
+      close_window_on_exit = false,
       repl_definition = {
         r = definition('r'),
         python = definition('python'),
@@ -190,66 +200,97 @@ local function running(meta)
   return meta and api.nvim_buf_is_valid(meta.bufnr) and vim.fn.jobwait({ meta.job }, 0)[1] == -1
 end
 
-function M.line()
-  local buf = api.nvim_get_current_buf()
-  if vim.bo[buf].buftype ~= '' then return end
-  local source_win = api.nvim_get_current_win()
-  local lang, source, err, next_pos = statement(buf)
-  if err then warn(err) return end
-  if not source then return end
-  local ctx, context_err = context(buf, lang)
-  if not ctx then warn(context_err) return end
+local function send(buf, lang, source, shortcut)
+  local ctx, err = context(buf, lang)
+  if not ctx then warn(err) return false end
   local core = setup()
   local meta = require('iron.state').get_repl(lang)
+  local active = sessions[lang]
+  local win = api.nvim_get_current_win()
   if active and running(active.meta) then
     if not vim.deep_equal(active.ctx, ctx) or not meta or active.meta.job ~= meta.job then
-      warn('Use :RunReplStop before switching interpreter or project')
-      return
+      warn('Stop the ' .. lang .. ' session before switching its project')
+      return false
     end
-    if vim.fn.bufwinid(meta.bufnr) == -1 then
-      local win = api.nvim_get_current_win()
-      core.focus_on(lang)
-      api.nvim_set_current_win(win)
-    end
+    local ok, open_err = pcall(terminal.open, lang, meta.bufnr)
+    if api.nvim_win_is_valid(win) then api.nvim_set_current_win(win) end
+    if not ok then warn(tostring(open_err)) return false end
+    last = lang
     if not active.ready then
-      -- No timer, delayed send or queued code during uv/uvr initialization.
       local count = api.nvim_buf_line_count(meta.bufnr)
       local lines = api.nvim_buf_get_lines(meta.bufnr, math.max(0, count - 20), count, false)
-      local last = ''
+      local prompt = ''
       for i = #lines, 1, -1 do
-        if vim.trim(lines[i]) ~= '' then last = vim.trim(lines[i]) break end
+        if vim.trim(lines[i]) ~= '' then prompt = vim.trim(lines[i]) break end
       end
-      if last ~= (lang == 'python' and '>>>' or '>') then
-        warn('Wait for the interpreter prompt, then press Ctrl+Enter again')
-        return
+      if prompt ~= (lang == 'python' and '>>>' or '>') then
+        warn('Wait for the interpreter prompt, then press ' .. shortcut .. ' again')
+        return false
       end
       active.ready = true
     end
-    local sent, send_err = pcall(core.send, lang, vim.split(source, '\n', { plain = true }))
-    if not sent then warn('Iron send failed: ' .. tostring(send_err)) return end
-    if next_pos and api.nvim_win_is_valid(source_win) and api.nvim_win_get_buf(source_win) == buf then
-      api.nvim_win_set_cursor(source_win, next_pos)
-      api.nvim_win_call(source_win, function() vim.cmd.normal { 'zv', bang = true } end)
-    end
+    local ok, send_err = pcall(core.send, lang, vim.split(source, '\n', { plain = true }))
+    if not ok then warn('Iron send failed: ' .. tostring(send_err)) return false end
+    return true
+  end
+  if running(meta) then warn('Close the existing Iron session before using the runner') return false end
+  -- Clear Iron's exited session metadata; the shared window replaces its buffer.
+  if meta then require('iron.state').set_repl(lang, nil) end
+  launching = lang
+  local ok, started = pcall(core.repl_for, lang)
+  launching = nil
+  if api.nvim_win_is_valid(win) then api.nvim_set_current_win(win) end
+  if not ok or not running(started) then warn('Cannot start Iron: ' .. tostring(started)) return false end
+  sessions[lang], last = { ctx = ctx, meta = started, ready = false }, lang
+  vim.notify(lang .. ' REPL started; press ' .. shortcut .. ' again when its prompt appears')
+  return false
+end
+
+function M.line()
+  local buf = api.nvim_get_current_buf()
+  if vim.bo[buf].buftype ~= '' then return end
+  local win = api.nvim_get_current_win()
+  local lang, source, err, next_pos = statement(buf)
+  if err then warn(err) return end
+  if not source then return end
+  if send(buf, lang, source, 'Ctrl+Enter') and next_pos
+    and api.nvim_win_is_valid(win) and api.nvim_win_get_buf(win) == buf then
+    api.nvim_win_set_cursor(win, next_pos)
+    api.nvim_win_call(win, function() vim.cmd.normal { 'zv', bang = true } end)
+  end
+end
+
+-- Execute the saved file in the exact same interpreter as individual lines.
+function M.file(buf, file)
+  local lang = vim.bo[buf].filetype
+  local path = quote(file)
+  local source
+  if lang == 'r' then
+    source = 'source(' .. path .. ', local=.GlobalEnv, echo=TRUE, print.eval=TRUE)'
+  elseif lang == 'python' then
+    source = '__file__ = ' .. path .. '; exec(compile(open(__file__, "rb").read(), __file__, "exec"), globals())'
+  elseif lang == 'lua' then
+    source = 'dofile(' .. path .. ')'
+  else
     return
   end
-  if running(meta) then warn('Close the existing Iron session before using RunLine') return end
-  if meta and api.nvim_buf_is_valid(meta.bufnr) then api.nvim_buf_delete(meta.bufnr, { force = true }) end
-  local win = api.nvim_get_current_win()
-  local ok, started = pcall(core.repl_for, lang)
-  if api.nvim_win_is_valid(win) then api.nvim_set_current_win(win) end
-  if not ok or not running(started) then warn('Cannot start Iron: ' .. tostring(started)) return end
-  active = { ctx = ctx, meta = started, ready = false }
-  vim.notify('REPL started; press Ctrl+Enter again when its prompt appears')
+  send(buf, lang, source, 'Ctrl+Shift+Enter')
+end
+
+local function selected()
+  local lang = terminal.current()
+  if lang and vim.tbl_contains({ 'r', 'python', 'lua' }, lang) then return lang end
+  return last
 end
 
 function M.show()
-  if active and running(active.meta) then iron.focus_on(active.ctx.lang) else warn('No active REPL') end
+  local lang = selected()
+  if lang then terminal.show(lang) else warn('No REPL yet') end
 end
 
 function M.stop()
-  if active and running(active.meta) then vim.fn.jobstop(active.meta.job) else warn('No active REPL') end
-  active = nil
+  local lang = selected()
+  if lang then terminal.stop(lang) else warn('No active REPL') end
 end
 
 return M

@@ -3,6 +3,8 @@
 使用 Neovim 内置终端，异步运行当前文件，无需额外插件。
 
 - `Space r r` / `:RunCode`：保存并运行当前文件。
+- `Space r l` / `:RunLine`：运行当前行（R、Python、Lua），保留交互环境。
+- `:RunRepl`：查看交互终端；`:RunReplStop`：结束交互解释器。
 - `Space r o` / `:RunOutput`：查看运行结果，进入结果窗口后按 `i` 可输入。
 - `Space r s` / `:RunStop`：停止当前任务。
 - 终端模式按两次 Esc 返回普通模式，使用 `Ctrl-w k` 返回上方窗口。
@@ -20,10 +22,16 @@
 | Shell | sh / bash / zsh / fish |
 | JavaScript | node |
 
-C/C++ 使用临时目录保存可执行文件，不在源码目录生成二进制；编译失败时不执行。当前仅支持单文件编译，不自动构建 CMake 或 Make 工程，也不自动执行代码块或选区。多文件工程使用内置终端运行项目构建命令。普通脚本的工作目录为文件所在目录，uvr / uv 项目为项目根目录。uvr 和 uv 可能按其默认规则同步项目环境。
+C/C++ 使用临时目录保存可执行文件，不在源码目录生成二进制；编译失败时不执行。当前仅支持单文件编译，不自动构建 CMake 或 Make 工程，不自动执行整个代码块或选区。多文件工程使用内置终端运行项目构建命令。普通脚本的工作目录为文件所在目录，uvr / uv 项目为项目根目录。uvr 和 uv 可能按其默认规则同步项目环境。
 
 Rust 优先查找最近的 Cargo.toml，在 crate 目录执行 cargo run；独立 .rs 文件使用 Rust 2021 edition，并将可执行文件写入临时目录。多 binary、example 或虚拟 workspace 需要用户通过终端指定 cargo run --bin / --example / -p 等参数。Cargo 项目执行磁盘上的源码，不会自动保存其他缓冲区。
 
-Quarto 文档继续使用原有的 `Space q r` 渲染功能，不经此运行器。
+## 逐行执行
+
+`Space r l` 在底部分屏启动或复用一个持久交互解释器，执行当前缓冲区中的一行，无需保存，不移动编辑光标。R 使用 R/uvr run，Python 使用 uv run python、.venv 或 python3，Lua 使用 lua -i。每次只保留一个活动 REPL，切换项目或语言前使用 :RunReplStop。完整文件运行终端与交互终端独立。
+
+R/Python 只执行可独立解析的单行语句；多行函数、循环、管道和选区不自动拼接。Lua 遵循原生 REPL 语法。请在解释器空闲、显示主提示符时发送下一行；若程序等待输入，请在终端直接输入。首次启动会等待主提示符，超时请在出现提示符后重试。注释、空行不发送（Lua 注释遵循原生 REPL）。
+
+Quarto、R Markdown、Markdown 的已解析 R/Python/Lua 注入代码块可使用逐行执行，正文不执行；依赖 Tree-sitter 对应解析器与注入查询。Quarto 原有 `Space q r` 渲染功能不变。
 
 需要对应的外部解释器或编译器在 PATH 中。例如 Ubuntu 的 GCC 工具链可用 `sudo apt install build-essential` 安装。

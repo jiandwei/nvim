@@ -220,7 +220,7 @@ function M.line()
         if vim.trim(lines[i]) ~= '' then last = vim.trim(lines[i]) break end
       end
       if last ~= (lang == 'python' and '>>>' or '>') then
-        warn('Wait for the interpreter prompt, then press Space r l again')
+        warn('Wait for the interpreter prompt, then press Ctrl+Enter again')
         return
       end
       active.ready = true
@@ -240,7 +240,7 @@ function M.line()
   if api.nvim_win_is_valid(win) then api.nvim_set_current_win(win) end
   if not ok or not running(started) then warn('Cannot start Iron: ' .. tostring(started)) return end
   active = { ctx = ctx, meta = started, ready = false }
-  vim.notify('REPL started; press Space r l again when its prompt appears')
+  vim.notify('REPL started; press Ctrl+Enter again when its prompt appears')
 end
 
 function M.show()

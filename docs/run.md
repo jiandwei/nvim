@@ -2,13 +2,13 @@
 
 完整文件使用 Neovim 内置终端异步运行；交互语句执行使用按需加载的 iron.nvim。
 
-- `Ctrl+Shift+Enter` / `Space r r` / `:RunCode`：保存并运行当前文件。
-- `Ctrl+Enter` / `Space r l` / `:RunLine`：执行光标所在完整语句（R、Python）或当前行（Lua），保留交互环境。
+- `Ctrl+Shift+Enter` / `:RunCode`：保存并运行当前文件。
+- `Ctrl+Enter` / `:RunLine`：执行光标所在完整语句（R、Python）或当前行（Lua），保留交互环境。
 
-两个 Enter 组合键仅在对应的源码文件类型中绑定，支持普通模式和插入模式（执行时返回普通模式），不覆盖已有映射。普通 Enter、Blink.cmp 补全及终端输入保持不变。Ctrl+Enter 也用于 Markdown/Quarto/R Markdown 中受支持的代码块；Ctrl+Shift+Enter 仅用于现有整文件运行器支持的语言，Quarto 仍使用 Space q r 渲染。终端需能区分 <C-CR> 与 <C-S-CR>，否则使用 Space 快捷键。可在普通模式执行 `:lua print(vim.fn.keytrans(vim.fn.getcharstr()))` 后按组合键，检查实际收到的键码。
+两个 Enter 组合键仅在对应的源码文件类型中绑定，支持普通模式和插入模式（执行时返回普通模式），不覆盖已有映射。普通 Enter、Blink.cmp 补全及终端输入保持不变。Ctrl+Enter 也用于 Markdown/Quarto/R Markdown 中受支持的代码块；Ctrl+Shift+Enter 仅用于现有整文件运行器支持的语言，Quarto 仍使用 Space q r 渲染。终端需能区分 <C-CR> 与 <C-S-CR>，否则使用 :RunLine 或 :RunCode 命令。可在普通模式执行 `:lua print(vim.fn.keytrans(vim.fn.getcharstr()))` 后按组合键，检查实际收到的键码。
 - `:RunRepl`：查看交互终端；`:RunReplStop`：结束交互解释器。
-- `Space r o` / `:RunOutput`：查看运行结果，进入结果窗口后按 `i` 可输入。
-- `Space r s` / `:RunStop`：停止当前任务。
+- `:RunOutput`：查看运行结果，进入结果窗口后按 `i` 可输入。
+- `:RunStop`：停止当前任务。
 - 终端模式按两次 Esc 返回普通模式，使用 `Ctrl-w k` 返回上方窗口。
 - 运行结束后保留输出和退出状态；再次运行会替换当前标签页中的旧输出窗口。
 - 不自动终止仍在执行的程序，先停止后才能重新运行。
@@ -30,7 +30,7 @@ Rust 优先查找最近的 Cargo.toml，在 crate 目录执行 cargo run；独�
 
 ## 逐行执行
 
-`Space r l` 通过 iron.nvim 在底部分屏启动或复用一个持久交互解释器，执行当前缓冲区中光标所在完整语句，无需保存；发送成功后跳到下一条可执行语句开头，跳过空行和注释。最后一条语句不再移动。Quarto 等文档可跳过正文及围栏，定位下一个已解析的支持语言代码块。首次仅启动解释器或发送失败时不移动；异步发送成功不等于代码已经执行成功。R 使用 R/uvr run，Python 使用 uv run python、.venv 或 python3，Lua 使用 lua -i。每次只保留一个活动 REPL，切换项目或语言前使用 :RunReplStop。完整文件运行终端与交互终端独立。
+`Ctrl+Enter` 通过 iron.nvim 在底部分屏启动或复用一个持久交互解释器，执行当前缓冲区中光标所在完整语句，无需保存；发送成功后跳到下一条可执行语句开头，跳过空行和注释。最后一条语句不再移动。Quarto 等文档可跳过正文及围栏，定位下一个已解析的支持语言代码块。首次仅启动解释器或发送失败时不移动；异步发送成功不等于代码已经执行成功。R 使用 R/uvr run，Python 使用 uv run python、.venv 或 python3，Lua 使用 lua -i。每次只保留一个活动 REPL，切换项目或语言前使用 :RunReplStop。完整文件运行终端与交互终端独立。
 
 R/Python 使用 Tree-sitter 识别当前顶层语句，支持跨行赋值、函数调用、管道、函数定义和完整控制语句。光标在函数体或循环内部时执行所属完整顶层语句，不单独执行局部行；不执行任意选区。语法树缺失或语句不完整时提示，不自动退回到不完整的单行执行。Lua 仍遵循原生单行 REPL 语法。请在解释器空闲、显示主提示符时发送下一行；若程序等待输入，请在终端直接输入。首次按键启动 Iron，出现标准主提示符后再按一次执行；不再使用后台轮询、延迟发送或代码队列。自定义提示符需恢复默认值。结束 REPL 会关闭其窗口。Linux / WSL 使用 GNU env -C 设置解释器工作目录。注释、空行不发送（Lua 注释遵循原生 REPL）。
 

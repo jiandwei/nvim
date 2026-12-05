@@ -163,15 +163,10 @@ end
 api.nvim_create_user_command('RunLine', repl('line'), { desc = 'Run current statement in a persistent REPL' })
 api.nvim_create_user_command('RunRepl', repl('show'), { desc = 'Show interactive code session' })
 api.nvim_create_user_command('RunReplStop', repl('stop'), { desc = 'Stop interactive code session' })
-vim.keymap.set('n', '<leader>rl', repl('line'), { desc = 'Run current statement' })
 
 api.nvim_create_user_command('RunCode', run, { desc = 'Run current source file' })
 api.nvim_create_user_command('RunOutput', show_output, { desc = 'Show code output' })
 api.nvim_create_user_command('RunStop', stop, { desc = 'Stop running program' })
-require('which-key').add { { '<leader>r', group = 'Run' } }
-vim.keymap.set('n', '<leader>rr', run, { desc = 'Run current file' })
-vim.keymap.set('n', '<leader>ro', show_output, { desc = 'Show code output' })
-vim.keymap.set('n', '<leader>rs', stop, { desc = 'Stop running program' })
 
 -- Modifier-aware Enter shortcuts are local to source buffers. Do not
 -- override an existing binding or the normal Enter completion key.

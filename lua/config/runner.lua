@@ -160,10 +160,10 @@ local function repl(action)
   return function() require('config.repl')[action]() end
 end
 
-api.nvim_create_user_command('RunLine', repl('line'), { desc = 'Run current line in a persistent REPL' })
+api.nvim_create_user_command('RunLine', repl('line'), { desc = 'Run current statement in a persistent REPL' })
 api.nvim_create_user_command('RunRepl', repl('show'), { desc = 'Show interactive code session' })
 api.nvim_create_user_command('RunReplStop', repl('stop'), { desc = 'Stop interactive code session' })
-vim.keymap.set('n', '<leader>rl', repl('line'), { desc = 'Run current line' })
+vim.keymap.set('n', '<leader>rl', repl('line'), { desc = 'Run current statement' })
 
 api.nvim_create_user_command('RunCode', run, { desc = 'Run current source file' })
 api.nvim_create_user_command('RunOutput', show_output, { desc = 'Show code output' })

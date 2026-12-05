@@ -22,9 +22,10 @@ local function context(buf, row, line)
     -- Restrict execution to the actual injected language, not document prose.
     local ok, lang = pcall(function()
       local parser = vim.treesitter.get_parser(buf)
-      parser:parse()
       local first = (line:find('%S') or 1) - 1
-      return parser:language_for_range({ row, first, row, #line }):lang()
+      local range = { row, first, row, #line }
+      parser:parse(range)
+      return parser:language_for_range(range):lang()
     end)
     if not ok or not lang or lang == 'markdown' or lang == 'markdown_inline' then
       return nil, nil, nil, 'Place the cursor in a parsed R, Python or Lua code block'
@@ -162,35 +163,78 @@ local function ensure(ctx)
   return new
 end
 
--- Quote a single UTF-8 source line as a literal in R/Python. The original
--- buffer is never written to a temporary source file or interpolated in a shell.
-local function quote(line)
-  return '"' .. line:gsub('\\', '\\\\'):gsub('"', '\\"'):gsub('\t', '\\t'):gsub('\r', '\\r') .. '"'
+-- Find the complete top-level expression/statement on this row. Tree-sitter
+-- distinguishes strings and comments from real parentheses, braces and pipes.
+-- In particular, a closing ')' on the last line belongs to the outer call.
+local function statement(buf, row, col, line, lang)
+  if lang == 'lua' then return line end
+  local ok, code, err = pcall(function()
+    local parser = vim.treesitter.get_parser(buf)
+    local first = (line:find('%S') or 1) - 1
+    local range = { row, first, row, #line }
+    parser:parse(range)
+    local language = parser:language_for_range(range)
+    if language:lang() ~= lang then return nil, 'Code language is not parsed yet' end
+    local tree = language:tree_for_range(range)
+    if not tree then return nil, 'No syntax tree at the current line' end
+    local root = tree:root()
+    local chosen
+    for node in root:iter_children() do
+      if node:named() and node:type() ~= 'comment' then
+        local sr, sc, er, ec = node:range()
+        local on_row = sr <= row and (row < er or (row == er and ec > 0))
+        if on_row then
+          chosen = chosen or node
+          local after_start = row > sr or col >= sc
+          local before_end = row < er or col < ec
+          if after_start and before_end then chosen = node break end
+        end
+      end
+    end
+    if not chosen then return nil, 'No executable statement on this line' end
+    if chosen:has_error() then return nil, 'Incomplete or invalid statement; finish it before running' end
+    local sr, sc, er, ec = chosen:range()
+    -- Do not allow a statement to cross separate injected code blocks.
+    if not language:contains({ sr, sc, er, ec }) then
+      return nil, 'Statement crosses a code block boundary'
+    end
+    return vim.treesitter.get_node_text(chosen, buf)
+  end)
+  if not ok then return nil, 'Tree-sitter statement detection failed; check that the parser is installed' end
+  return code, err
 end
 
-local function input(lang, line)
+-- Encode newlines as literal escapes so the terminal receives one command,
+-- including expressions that span multiple physical source lines.
+local function quote(code)
+  return '"' .. code:gsub('\\', '\\\\'):gsub('"', '\\"'):gsub('\t', '\\t'):gsub('\r', '\\r'):gsub('\n', '\\n') .. '"'
+end
+
+local function input(lang, code)
   if lang == 'python' then
-    -- "single" retains interactive expression display and rejects incomplete
-    -- blocks without leaving the interpreter in continuation mode.
-    return 'exec(compile(' .. quote(vim.trim(line)) .. ', "<nvim>", "single"))\n'
+    -- A trailing newline allows a full compound statement in single mode.
+    return 'exec(compile(' .. quote(code .. '\n') .. ', "<nvim>", "single"))\n'
   elseif lang == 'r' then
-    return 'eval(parse(text=' .. quote(line) .. '), envir=.GlobalEnv)\n'
+    return 'eval(parse(text=' .. quote(code) .. '), envir=.GlobalEnv)\n'
   end
-  return line .. '\n'
+  return code .. '\n'
 end
 
 function M.line()
   local buf = api.nvim_get_current_buf()
   if vim.bo[buf].buftype ~= '' then warn('RunLine requires a source buffer') return end
-  local row = api.nvim_win_get_cursor(0)[1] - 1
+  local pos = api.nvim_win_get_cursor(0)
+  local row, col = pos[1] - 1, pos[2]
   local line = api.nvim_buf_get_lines(buf, row, row + 1, false)[1]
   if not line or vim.trim(line) == '' then return end
   local ctx, _, _, err = context(buf, row, line)
   if not ctx then warn(err) return end
   if line:match('^%s*#') and (ctx.lang == 'r' or ctx.lang == 'python') then return end
+  local source, statement_err = statement(buf, row, col, line, ctx.lang)
+  if not source then warn(statement_err) return end
   local current = ensure(ctx)
   if not current then return end
-  local code = input(ctx.lang, line)
+  local code = input(ctx.lang, source)
   if not current.ready then
     if current.pending then
       warn('Interpreter is starting; wait for the first prompt')

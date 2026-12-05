@@ -3,7 +3,7 @@
 使用 Neovim 内置终端，异步运行当前文件，无需额外插件。
 
 - `Space r r` / `:RunCode`：保存并运行当前文件。
-- `Space r l` / `:RunLine`：运行当前行（R、Python、Lua），保留交互环境。
+- `Space r l` / `:RunLine`：执行光标所在完整语句（R、Python）或当前行（Lua），保留交互环境。
 - `:RunRepl`：查看交互终端；`:RunReplStop`：结束交互解释器。
 - `Space r o` / `:RunOutput`：查看运行结果，进入结果窗口后按 `i` 可输入。
 - `Space r s` / `:RunStop`：停止当前任务。
@@ -28,9 +28,9 @@ Rust 优先查找最近的 Cargo.toml，在 crate 目录执行 cargo run；独�
 
 ## 逐行执行
 
-`Space r l` 在底部分屏启动或复用一个持久交互解释器，执行当前缓冲区中的一行，无需保存，不移动编辑光标。R 使用 R/uvr run，Python 使用 uv run python、.venv 或 python3，Lua 使用 lua -i。每次只保留一个活动 REPL，切换项目或语言前使用 :RunReplStop。完整文件运行终端与交互终端独立。
+`Space r l` 在底部分屏启动或复用一个持久交互解释器，执行当前缓冲区中光标所在完整语句，无需保存，不移动编辑光标。R 使用 R/uvr run，Python 使用 uv run python、.venv 或 python3，Lua 使用 lua -i。每次只保留一个活动 REPL，切换项目或语言前使用 :RunReplStop。完整文件运行终端与交互终端独立。
 
-R/Python 只执行可独立解析的单行语句；多行函数、循环、管道和选区不自动拼接。Lua 遵循原生 REPL 语法。请在解释器空闲、显示主提示符时发送下一行；若程序等待输入，请在终端直接输入。首次启动会等待主提示符，超时请在出现提示符后重试。注释、空行不发送（Lua 注释遵循原生 REPL）。
+R/Python 使用 Tree-sitter 识别当前顶层语句，支持跨行赋值、函数调用、管道、函数定义和完整控制语句。光标在函数体或循环内部时执行所属完整顶层语句，不单独执行局部行；不执行任意选区。语法树缺失或语句不完整时提示，不自动退回到不完整的单行执行。Lua 仍遵循原生单行 REPL 语法。请在解释器空闲、显示主提示符时发送下一行；若程序等待输入，请在终端直接输入。首次启动会等待主提示符，超时请在出现提示符后重试。注释、空行不发送（Lua 注释遵循原生 REPL）。
 
 Quarto、R Markdown、Markdown 的已解析 R/Python/Lua 注入代码块可使用逐行执行，正文不执行；依赖 Tree-sitter 对应解析器与注入查询。Quarto 原有 `Space q r` 渲染功能不变。
 

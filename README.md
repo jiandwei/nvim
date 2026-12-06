@@ -2,14 +2,14 @@
 
 主要配置集中在 `init.lua` 与 `lua/config/` 下五个模块：
 
-| 文件 | 职责 |
-| --- | --- |
-| `init.lua` | 初始化顺序 |
-| `lua/config/core.lua` | 基础选项、原生快捷键、vim.pack、构建钩子、自动重载 |
-| `lua/config/ui.lua` | 主题、启动页、状态栏、Telescope、Git 和导航 |
-| `lua/config/development.lua` | LSP、Hover、诊断、格式化、Tree-sitter、补全、编辑辅助 |
-| `lua/config/execution.lua` | Ctrl+Enter / Ctrl+Shift+Enter、Iron、完整语句识别、每种语言的终端 |
-| `lua/config/writing.lua` | Quarto、Otter、Markdown 渲染、Quarto 专用格式化 |
+| 文件                         | 职责                                                              |
+| ---------------------------- | ----------------------------------------------------------------- |
+| `init.lua`                   | 初始化顺序                                                        |
+| `lua/config/core.lua`        | 基础选项、原生快捷键、vim.pack、构建钩子、自动重载                |
+| `lua/config/ui.lua`          | 主题、启动页、状态栏、Telescope、Git 和导航                       |
+| `lua/config/development.lua` | LSP、Hover、诊断、格式化、Tree-sitter、补全、编辑辅助             |
+| `lua/config/execution.lua`   | Ctrl+Enter / Ctrl+Shift+Enter、Iron、完整语句识别、每种语言的终端 |
+| `lua/config/writing.lua`     | Quarto、Otter、Markdown 渲染、Quarto 专用格式化                   |
 
 无需再在多个细碎模块之间查找同一功能。所有原有按需加载入口保留；外部语言工具仍由系统或项目环境安装。
 

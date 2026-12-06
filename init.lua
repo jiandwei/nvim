@@ -14,6 +14,8 @@ do
 
   vim.o.number = true
 
+  vim.o.relativenumber = true
+
   vim.o.mouse = 'a'
 
   vim.o.showmode = false
@@ -158,9 +160,7 @@ do
     gh 'quarto-dev/quarto-nvim',
     gh 'Vigemus/iron.nvim',
   }
-  if vim.fn.executable 'make' == 1 then
-    plugins[#plugins + 1] = gh 'nvim-telescope/telescope-fzf-native.nvim'
-  end
+  if vim.fn.executable 'make' == 1 then plugins[#plugins + 1] = gh 'nvim-telescope/telescope-fzf-native.nvim' end
   -- Keep every plugin registered for native updates, but do not add the
   -- deferred plugins to runtimepath until their feature is actually used.
   local deferred = {
@@ -178,9 +178,7 @@ do
   }
   vim.pack.add(plugins, {
     load = function(plug)
-      if not deferred[plug.spec.name] then
-        vim.cmd.packadd { args = { plug.spec.name }, bang = vim.v.vim_did_init == 0 }
-      end
+      if not deferred[plug.spec.name] then vim.cmd.packadd { args = { plug.spec.name }, bang = vim.v.vim_did_init == 0 } end
     end,
   })
 end
@@ -215,15 +213,17 @@ local function setup_reload()
         local path = vim.fs.joinpath(dir, name)
         if kind == 'directory' then
           scan(path)
-        elseif (kind == 'file' or kind == 'link') and name:match('%.%w+$') then
-          local ext = name:match('%.(%w+)$')
+        elseif (kind == 'file' or kind == 'link') and name:match '%.%w+$' then
+          local ext = name:match '%.(%w+)$'
           if ext == 'lua' or ext == 'vim' or ext == 'scm' then record(path) end
         end
       end
     end
     record(vim.fs.joinpath(root, 'init.lua'))
     record(vim.fs.joinpath(root, 'init.vim'))
-    for _, dir in ipairs(directories) do scan(vim.fs.joinpath(root, dir)) end
+    for _, dir in ipairs(directories) do
+      scan(vim.fs.joinpath(root, dir))
+    end
     return files
   end
 
@@ -234,7 +234,7 @@ local function setup_reload()
   end
 
   local function blocked()
-    if vim.fn.exists(':restart') ~= 2 or vim.fn.has('nvim-0.12.5') ~= 1 then
+    if vim.fn.exists ':restart' ~= 2 or vim.fn.has 'nvim-0.12.5' ~= 1 then
       return 'Configuration changed; restart Neovim manually (automatic session restart requires 0.12.5+)'
     end
     if #api.nvim_list_uis() ~= 1 then return 'Configuration changed; restart manually in a multi-UI or headless session' end

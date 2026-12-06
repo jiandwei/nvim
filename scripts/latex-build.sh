@@ -5,8 +5,8 @@ set -eu
 aux=$1
 source=$2
 case "$source" in
-  /*) ;;
-  *) source="$PWD/$source" ;;
+/*) ;;
+*) source="$PWD/$source" ;;
 esac
 name=${source##*/}
 pdf=${name%.*}.pdf

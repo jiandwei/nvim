@@ -9,7 +9,7 @@
 | `lua/config/ui.lua`          | 主题、启动页、状态栏、Telescope、Git 和导航                       |
 | `lua/config/development.lua` | LSP、Hover、诊断、格式化、Tree-sitter、补全、编辑辅助             |
 | `lua/config/execution.lua`   | Ctrl+Enter / Ctrl+Shift+Enter、Iron、完整语句识别、每种语言的终端 |
-| `lua/config/writing.lua`     | Quarto、Otter、Markdown 渲染、Quarto 专用格式化                   |
+| `lua/config/writing.lua`     | Quarto、Otter、文档预览、Quarto 专用格式化                   |
 
 无需再在多个细碎模块之间查找同一功能。所有原有按需加载入口保留；外部语言工具仍由系统或项目环境安装。
 
@@ -24,10 +24,3 @@
 ## 使用
 
 Neovim 0.12+；首次启动使用原生 `vim.pack` 安装插件。检查环境：`:checkhealth config`、`:checkhealth vim.lsp`。
-
-- [代码运行](docs/run.md)
-- [Rust](docs/rust.md)
-- [C/C++](docs/cpp.md)
-- [Man 手册](docs/man.md)
-- [自动重载](docs/reload.md)
-- [启动性能](docs/startup.md)

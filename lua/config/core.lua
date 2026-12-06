@@ -51,7 +51,7 @@ do
 
   -- Keymaps and diagnostics
   vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
-  -- Saving from Insert mode returns to Normal mode (rendered Markdown/Quarto).
+  -- Saving from Insert mode returns to Normal mode.
   vim.keymap.set('n', '<C-s>', '<cmd>write<CR>', { desc = 'Save file' })
   vim.keymap.set('i', '<C-s>', '<Esc><cmd>write<CR>', { desc = 'Save and return to Normal mode' })
 
@@ -158,7 +158,6 @@ do
     { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' },
     gh 'jmbuhr/otter.nvim',
     gh 'quarto-dev/quarto-nvim',
-    gh 'MeanderingProgrammer/render-markdown.nvim',
     gh 'Vigemus/iron.nvim',
   }
   if vim.fn.executable 'make' == 1 then
@@ -174,7 +173,6 @@ do
     ['telescope.nvim'] = true,
     ['telescope-ui-select.nvim'] = true,
     ['telescope-fzf-native.nvim'] = true,
-    ['render-markdown.nvim'] = true,
     ['LuaSnip'] = true,
     ['friendly-snippets'] = true,
     ['nvim-autopairs'] = true,

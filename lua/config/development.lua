@@ -77,7 +77,7 @@ local function ensure_hover()
         if err or not result or not result.contents or opened or id ~= generation then return end
         if not same_target(pos, target(kind)) then return end
 
-        -- Do not replace diagnostic or manually opened LSP previews.
+        -- Do not replace an existing LSP preview.
         local existing = vim.b[pos.buf].lsp_floating_preview
         if existing and api.nvim_win_is_valid(existing) then return end
 
@@ -154,7 +154,7 @@ end
 
 -- LSP, formatters and Tree-sitter
 do
-  -- Language servers and diagnostics
+  -- Language servers
   local fidget_ready = false
   local function ensure_fidget()
     if fidget_ready then return end
@@ -295,7 +295,6 @@ do
             onOpenAndSave = false, -- Check for chktex only when texlab is needed.
             onEdit = false,
           },
-          diagnosticsDelay = 300,
           latexFormatter = 'none', -- LaTeX formatting is handled by Conform and tex-fmt.
           bibtexFormatter = 'texlab',
           formatterLineLength = 80,

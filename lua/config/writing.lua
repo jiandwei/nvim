@@ -8,29 +8,6 @@ do
 
   require('otter').setup {}
 
-  vim.api.nvim_create_autocmd('DiagnosticChanged', {
-    group = vim.api.nvim_create_augroup('config-quarto-diagnostics', { clear = true }),
-    callback = function(event)
-      local buf = event.buf
-      if vim.bo[buf].filetype ~= 'quarto' then return end
-      local ns = vim.api.nvim_get_namespaces()['otter-lang-r']
-      if not ns then return end
-      local function keep(diagnostic)
-        return diagnostic.message ~= 'Remove trailing blank lines.'
-      end
-      local diagnostics = vim.diagnostic.get(buf, { namespace = ns })
-      if #vim.tbl_filter(keep, diagnostics) == #diagnostics then return end
-      -- Otter's R shadow buffer pads non-R regions with blank lines.
-      vim.schedule(function()
-        if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].filetype ~= 'quarto' then return end
-        local current = vim.diagnostic.get(buf, { namespace = ns })
-        local filtered = vim.tbl_filter(keep, current)
-        if #filtered ~= #current then
-          vim.diagnostic.set(ns, buf, filtered)
-        end
-      end)
-    end,
-  })
   local quarto = require 'quarto'
 
   local function in_wsl()
@@ -151,7 +128,7 @@ do
       enabled = true,
       chunks = 'curly',
       languages = { 'python', 'r', 'lua', 'yaml' },
-      diagnostics = { enabled = true, triggers = { 'BufWritePost' } },
+      diagnostics = { enabled = false },
       completion = { enabled = true },
     },
     codeRunner = { enabled = false },

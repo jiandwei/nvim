@@ -157,7 +157,6 @@ do
       { '<leader>g', group = 'Git' },
       { '<leader>h', group = 'Git hunks', mode = { 'n', 'v' } },
       { '<leader>t', group = 'Toggle' },
-      { '<leader>d', group = 'Diagnostics' },
       { 'gr', group = 'LSP', mode = { 'n', 'x' } },
     },
   }
@@ -399,7 +398,7 @@ do
     nargs = '*',
     complete = function(arglead)
       return vim.tbl_filter(function(name) return vim.startswith(name, arglead) end, {
-        'find_files', 'live_grep', 'buffers', 'help_tags', 'man_pages', 'oldfiles', 'git_files', 'diagnostics', 'builtin',
+        'find_files', 'live_grep', 'buffers', 'help_tags', 'man_pages', 'oldfiles', 'git_files', 'builtin',
       })
     end,
   })
@@ -434,7 +433,6 @@ do
   vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = 'Find pickers' })
   vim.keymap.set({ 'n', 'v' }, '<leader>sw', builtin.grep_string, { desc = 'Find current word' })
   vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = 'Find text' })
-  vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = 'Find diagnostics' })
   vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = 'Resume search' })
   vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = 'Find recent files' })
   vim.keymap.set('n', '<leader>sc', builtin.commands, { desc = 'Find commands' })

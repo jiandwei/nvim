@@ -49,7 +49,7 @@ do
 
   vim.o.confirm = true
 
-  -- Keymaps and diagnostics
+  -- Keymaps
   vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
   -- Saving from Insert mode returns to Normal mode.
   vim.keymap.set('n', '<C-s>', '<cmd>write<CR>', { desc = 'Save file' })
@@ -59,25 +59,8 @@ do
   vim.keymap.set('n', '<C-q>', '<cmd>confirm qall<CR>', { desc = 'Quit Neovim' })
   vim.keymap.set('i', '<C-q>', '<Esc><cmd>confirm qall<CR>', { desc = 'Quit Neovim' })
 
-  vim.diagnostic.config {
-    update_in_insert = false,
-    severity_sort = true,
-    float = { border = 'rounded', source = 'if_many' },
-    underline = { severity = { min = vim.diagnostic.severity.WARN } },
-
-    virtual_text = true, -- Text shows up at the end of the line
-    virtual_lines = false, -- Text shows up underneath the line, with virtual lines
-
-    jump = {
-      on_jump = function(_, bufnr)
-        vim.diagnostic.open_float {
-          bufnr = bufnr,
-          scope = 'cursor',
-          focus = false,
-        }
-      end,
-    },
-  }
+  -- Disable diagnostic display without disabling the language servers.
+  vim.diagnostic.enable(false)
 
   vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 

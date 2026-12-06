@@ -6,7 +6,7 @@
 | ---------------------------- | ----------------------------------------------------------------- |
 | `init.lua`                   | 基础选项、通用快捷键、vim.pack、构建钩子、自动重载、初始化顺序 |
 | `lua/config/ui.lua`          | 主题、启动页、状态栏、Telescope、Git 和导航                       |
-| `lua/config/development.lua` | LSP、Hover、诊断、格式化、Tree-sitter、补全、编辑辅助             |
+| `lua/config/development.lua` | LSP、Hover、格式化、Tree-sitter、补全、编辑辅助             |
 | `lua/config/execution.lua`   | Ctrl+Enter / Ctrl+Shift+Enter、Iron、完整语句识别、每种语言的终端 |
 | `lua/config/writing.lua`     | Quarto、Otter、文档预览、Quarto 专用格式化                   |
 

@@ -1,9 +1,4 @@
---[[
---
--- This file is not required for your own configuration,
--- but helps people determine if their system is setup correctly.
---
---]]
+-- Optional native :checkhealth config check.
 
 local check_version = function()
   local verstr = tostring(vim.version())
@@ -35,7 +30,7 @@ end
 
 return {
   check = function()
-    vim.health.start 'kickstart.nvim'
+    vim.health.start 'Neovim configuration'
 
     vim.health.info [[NOTE: Not every warning is a 'must-fix' in `:checkhealth`
 

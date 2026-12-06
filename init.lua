@@ -1,11 +1,8 @@
--- Core options first (including vim.loader and leader keys).
-require 'config.core'
--- Register plugins and build hooks before any plugin setup.
-require 'config.pack'
+-- Core options and native packages must be initialized first.
+local core = require 'config.core'
 require 'config.ui'
-require 'config.search'
-require 'config.development'
-require 'config.runner'
-require 'config.editing'
+local development = require 'config.development'
+require 'config.execution'
+development.setup_editing()
 require 'config.writing'
-require 'config.reload'
+core.setup_reload()

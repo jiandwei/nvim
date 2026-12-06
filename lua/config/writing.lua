@@ -200,6 +200,9 @@ local render_markdown_config = {
   anti_conceal = { enabled = true, above = 0, below = 0 },
   heading = {
     sign = false,
+    atx = true,
+    -- Standalone '=' in display math can be parsed as a Setext heading.
+    setext = false,
     width = 'full',
     icons = heading_number,
     position = 'inline',

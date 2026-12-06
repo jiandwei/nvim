@@ -1,11 +1,10 @@
 # Neovim 配置
 
-主要配置集中在 `init.lua` 与 `lua/config/` 下五个模块：
+基础配置统一放在 `init.lua`，其余功能集中在 `lua/config/` 下四个模块：
 
 | 文件                         | 职责                                                              |
 | ---------------------------- | ----------------------------------------------------------------- |
-| `init.lua`                   | 初始化顺序                                                        |
-| `lua/config/core.lua`        | 基础选项、原生快捷键、vim.pack、构建钩子、自动重载                |
+| `init.lua`                   | 基础选项、通用快捷键、vim.pack、构建钩子、自动重载、初始化顺序 |
 | `lua/config/ui.lua`          | 主题、启动页、状态栏、Telescope、Git 和导航                       |
 | `lua/config/development.lua` | LSP、Hover、诊断、格式化、Tree-sitter、补全、编辑辅助             |
 | `lua/config/execution.lua`   | Ctrl+Enter / Ctrl+Shift+Enter、Iron、完整语句识别、每种语言的终端 |
@@ -19,7 +18,7 @@
 - `lua/snippets/`：按文件类型加载的 LuaSnip 片段。
 - `after/ftplugin/man.lua`：Man 手册缓冲区局部设置。
 - `scripts/latex-build.sh`：LaTeX 外部构建脚本。
-- `docs/`：专题使用说明；`.github/`、`.stylua.toml` 等为仓库维护配置。
+- `.github/`、`.stylua.toml` 等为仓库维护配置。
 
 ## 使用
 

@@ -347,4 +347,152 @@ function M.formatter()
   return formatter
 end
 
+-- Offline Blink source for front matter. It does not depend on a running
+-- YAML language server or an injection tree for an unfinished YAML document.
+-- Reuse the same local schema as yamlls rather than maintaining another list.
+local yaml_schema
+local function schema()
+  if yaml_schema then return yaml_schema end
+  local path = vim.fn.stdpath('config') .. '/schemas/quarto.json'
+  local ok, data = pcall(function()
+    return vim.json.decode(table.concat(vim.fn.readfile(path), '\n'))
+  end)
+  if ok and type(data) == 'table' then yaml_schema = data end
+  return yaml_schema
+end
+
+local function front_matter(buf, row)
+  if vim.bo[buf].filetype ~= 'quarto' or row <= 1 then return end
+  local lines = vim.api.nvim_buf_get_lines(buf, 0, row, false)
+  if not lines[1] or not lines[1]:match('^%-%-%-%s*$') then return end
+  for i = 2, #lines do
+    if lines[i]:match('^%-%-%-%s*$') or lines[i]:match('^%.%.%.%s*$') then return end
+  end
+  return lines
+end
+
+-- Collect properties from the simple JSON Schema combinations used locally.
+local function collect_schema(node, root, fields, values, seen)
+  if type(node) ~= 'table' or seen[node] then return end
+  seen[node] = true
+  if node['$ref'] then
+    local name = node['$ref']:match('^#/definitions/(.+)$')
+    if name then collect_schema(root.definitions[name], root, fields, values, seen) end
+  end
+  for key, value in pairs(node.properties or {}) do fields[key] = value end
+  for _, value in ipairs(node.enum or {}) do values[#values + 1] = value end
+  if node.type == 'boolean' then
+    values[#values + 1] = true
+    values[#values + 1] = false
+  end
+  for _, group in ipairs({ 'allOf', 'anyOf', 'oneOf' }) do
+    for _, child in ipairs(node[group] or {}) do collect_schema(child, root, fields, values, seen) end
+  end
+end
+
+local function properties(node, root)
+  local fields, values = {}, {}
+  collect_schema(node, root, fields, values, {})
+  return fields, values
+end
+
+local function yaml_items(buf, row, col)
+  local root = schema()
+  local lines = front_matter(buf, row)
+  if not root or not lines or not lines[row] then return {} end
+  local before = lines[row]:sub(1, col)
+  local indent, token = before:match('^( *)([%w_-]*)$')
+  local key, space, value
+  if not indent then
+    indent, key, space, value = before:match('^( *)([%w_-]+):(%s*)([%w_.-]*)$')
+    if not indent then return {} end
+  end
+
+  -- Walk only block-style mapping parents. Refuse sequence/block scalar
+  -- contexts instead of guessing keys in arbitrary YAML text.
+  local parents = {}
+  for i = 2, row - 1 do
+    local line = lines[i]
+    if not line:match('^%s*$') and not line:match('^%s*#') then
+      local padding, name, rest = line:match('^( *)([%w_-]+):%s*(.*)$')
+      local depth = #(line:match('^ *') or '')
+      while #parents > 0 and parents[#parents].depth >= depth do table.remove(parents) end
+      if name then
+        if rest == '' or rest:match('^#') then
+          parents[#parents + 1] = { depth = #padding, key = name }
+        else
+          parents[#parents + 1] = { depth = #padding, scalar = true }
+        end
+      elseif #parents > 0 then
+        parents[#parents + 1] = { depth = depth, scalar = true }
+      end
+    end
+  end
+  local node = root
+  for _, parent in ipairs(parents) do
+    if parent.depth < #indent then
+      if parent.scalar then return {} end
+      local fields = properties(node, root)
+      node = fields[parent.key]
+      if not node then return {} end
+    end
+  end
+  local fields = properties(node, root)
+  local items, used = {}, {}
+  local function add(label, description, text, start, kind)
+    if used[label] then return end
+    used[label] = true
+    items[#items + 1] = {
+      label = label,
+      kind = kind,
+      documentation = description,
+      textEdit = {
+        newText = text,
+        range = {
+          start = { line = row - 1, character = start },
+          ['end'] = { line = row - 1, character = col },
+        },
+      },
+    }
+  end
+  if key then
+    local field = fields[key]
+    if not field then return {} end
+    local _, values = properties(field, root)
+    if lines[row]:sub(col + 1):match('^%s*$') then
+      for _, item in ipairs(values) do
+        if type(item) == 'boolean' or type(item) == 'string' or type(item) == 'number' then
+          local label = tostring(item)
+          add(label, field.description, (space == '' and ' ' or '') .. label, col - #value, vim.lsp.protocol.CompletionItemKind.Value)
+        end
+      end
+    end
+  else
+    local suffix = lines[row]:sub(col + 1)
+    if not suffix:match('^%s*$') and not suffix:match('^%s*:') then return {} end
+    for name, field in pairs(fields) do
+      add(name, field.description, name .. (suffix:match('^%s*:') and '' or ': '), col - #token, vim.lsp.protocol.CompletionItemKind.Property)
+    end
+  end
+  return items
+end
+
+-- Blink loads this constructor only when the Quarto source is requested.
+function M.new()
+  return {
+    enabled = function()
+      return vim.bo.filetype == 'quarto'
+        and front_matter(vim.api.nvim_get_current_buf(), vim.api.nvim_win_get_cursor(0)[1]) ~= nil
+    end,
+    get_trigger_characters = function() return { ':', ' ' } end,
+    get_completions = function(_, ctx, callback)
+      callback({
+        items = yaml_items(ctx.bufnr, ctx.cursor[1], ctx.cursor[2]),
+        is_incomplete_forward = true,
+        is_incomplete_backward = true,
+      })
+    end,
+  }
+end
+
 return M

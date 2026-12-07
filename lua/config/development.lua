@@ -630,6 +630,16 @@ do
           if vim.api.nvim_buf_is_loaded(buf) then
             local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
             if lang and vim.tbl_contains(missing, lang) then treesitter_try_attach(buf, lang) end
+            if vim.bo[buf].filetype == 'quarto'
+              and (vim.tbl_contains(missing, 'markdown') or vim.tbl_contains(missing, 'yaml')) then
+              local active = false
+              for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
+                if vim.startswith(client.name, 'otter-ls') then active = true break end
+              end
+              if not active then
+                vim.api.nvim_buf_call(buf, function() pcall(require('quarto').activate) end)
+              end
+            end
           end
         end
       end)
@@ -820,6 +830,7 @@ function M.setup_editing()
     sources = {
       default = function()
         local sources = { 'lsp', 'path', 'snippets' }
+        if vim.bo.filetype == 'quarto' then sources[#sources + 1] = 'quarto_yaml' end
         if vim.tbl_contains(citation_filetypes, vim.bo.filetype) then
           ensure_bibtex()
           sources[#sources + 1] = 'bibtex'
@@ -827,6 +838,12 @@ function M.setup_editing()
         return sources
       end,
       providers = {
+        quarto_yaml = {
+          module = 'config.writing',
+          name = 'Quarto YAML',
+          min_keyword_length = 0,
+          score_offset = 50,
+        },
         path = {
           score_offset = 120,
           min_keyword_length = 0,

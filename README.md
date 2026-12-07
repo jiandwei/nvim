@@ -27,3 +27,5 @@ Neovim 0.12+；首次启动使用原生 `vim.pack` 安装插件。检查环境�
 ## Quarto YAML 补全
 
 安装 `yaml-language-server` 并确保在 PATH 中。现有 Otter、yamlls 和 Blink.cmp 共用本地 JSON Schema：`schemas/quarto.json` 用于 .qmd 的 YAML 影子文件及 _metadata.yml，`schemas/quarto-project.json` 用于 _quarto.yml 与项目 profile。Schema 覆盖常见文档、PDF/HTML、引用、计算和项目选项，允许自定义扩展字段；不是 Quarto 官方完整规范。原有全局诊断关闭状态保持不变。普通 YAML 仍可使用 SchemaStore。打开 .qmd 后使用 `:checkhealth vim.lsp` 检查 yamlls 与 otter-ls；在 YAML 区域按 Ctrl+Space 请求补全。
+
+QMD 文档头部还提供 Blink 的 `Quarto YAML` 本地补全源：直接读取相同 Schema，在 Otter/yamlls 尚未就绪时也能补全常见的块式 YAML 键、嵌套选项、布尔值和枚举。它只在首行 `---` 开始的 front matter 内工作，不替代完整 YAML LSP，不支持任意复杂 YAML（如行内映射、数组项或多行标量）。首次安装 Markdown/YAML parser 完成后会尝试激活尚未连接 Otter 的 QMD 缓冲区。诊断保持关闭。

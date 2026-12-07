@@ -373,19 +373,13 @@ do
   local function ensure_telescope()
     if telescope_ready then return end
     vim.cmd.packadd 'telescope.nvim'
-    vim.cmd.packadd 'telescope-ui-select.nvim'
     if vim.fn.executable 'make' == 1 then
       vim.cmd.packadd 'telescope-fzf-native.nvim'
     end
 
     local telescope = require 'telescope'
-    telescope.setup {
-      extensions = {
-        ['ui-select'] = { require('telescope.themes').get_dropdown() },
-      },
-    }
+    telescope.setup {}
     pcall(telescope.load_extension, 'fzf')
-    pcall(telescope.load_extension, 'ui-select')
     telescope_ready = true
   end
 
@@ -403,14 +397,13 @@ do
     end,
   })
 
-  -- Preserve Telescope's LSP code-action picker and other vim.ui.select users.
-  local original_select = vim.ui.select
-  local function lazy_select(...)
-    ensure_telescope()
-    if vim.ui.select == lazy_select then return original_select(...) end
-    return vim.ui.select(...)
+  -- Reuse MiniPick for fuzzy vim.ui.select (LSP code actions, etc.).
+  -- Setup replaces this wrapper on its first invocation.
+  vim.ui.select = function(items, opts, on_choice)
+    local pick = require 'mini.pick'
+    pick.setup()
+    return pick.ui_select(items, opts or {}, on_choice)
   end
-  vim.ui.select = lazy_select
 
   local builtin = setmetatable({}, {
     __index = function(_, name)

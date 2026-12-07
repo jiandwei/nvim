@@ -680,10 +680,10 @@ end
 
 -- Completion, snippets and editing helpers: retain startup order.
 function M.setup_editing()
-  -- Reuse mini.nvim's native editing modules and default mappings.
+  -- Reuse mini.nvim for text movement and automatic pairs.
+  -- Register pairs before Blink captures the existing Enter mapping.
   require('mini.move').setup()
-  require('mini.align').setup()
-  require('mini.splitjoin').setup()
+  require('mini.pairs').setup()
 
   -- Load editing helpers only when a file is opened or editing begins.
   local group = vim.api.nvim_create_augroup('config-editing-on-demand', { clear = true })
@@ -692,8 +692,6 @@ function M.setup_editing()
     if helpers_ready then return end
     vim.cmd.packadd 'friendly-snippets'
     vim.cmd.packadd 'LuaSnip'
-    vim.cmd.packadd 'nvim-autopairs'
-    require('nvim-autopairs').setup {}
 
     -- Snippets
     local ls = require 'luasnip'

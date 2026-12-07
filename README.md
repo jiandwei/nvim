@@ -24,6 +24,19 @@
 
 Neovim 0.12+；首次启动使用原生 `vim.pack` 安装插件。检查环境：`:checkhealth config`、`:checkhealth vim.lsp`。
 
+## 文本编辑
+
+复用已安装的 `mini.nvim`，不增加插件：
+
+| 快捷键 | 功能 |
+| --- | --- |
+| `Alt+h/j/k/l` | 普通模式移动当前行或调整缩进；可视模式移动选区 |
+| `ga` | 对齐选区或文本对象，例如 `V` 选中多行后按 `ga=` |
+| `gA` | 带预览的对齐，按 Enter 确认、Esc 取消 |
+| `gS` | 在括号内切换逗号分隔参数的单行/多行形式 |
+
+以上使用模块默认映射。终端需正确传递 Alt 键；对齐会修改源文件文本，拆分/合并按括号和分隔符工作，并非语言专用格式化器。
+
 ## Quarto YAML 补全
 
 安装 `yaml-language-server` 并确保在 PATH 中。现有 Otter、yamlls 和 Blink.cmp 共用本地 JSON Schema：`schemas/quarto.json` 用于 .qmd 的 YAML 影子文件及 _metadata.yml，`schemas/quarto-project.json` 用于 _quarto.yml 与项目 profile。Schema 覆盖常见文档、PDF/HTML、引用、计算和项目选项，允许自定义扩展字段；不是 Quarto 官方完整规范。原有全局诊断关闭状态保持不变。普通 YAML 仍可使用 SchemaStore。打开 .qmd 后使用 `:checkhealth vim.lsp` 检查 yamlls 与 otter-ls；在 YAML 区域按 Ctrl+Space 请求补全。

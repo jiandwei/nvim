@@ -680,6 +680,11 @@ end
 
 -- Completion, snippets and editing helpers: retain startup order.
 function M.setup_editing()
+  -- Reuse mini.nvim's native editing modules and default mappings.
+  require('mini.move').setup()
+  require('mini.align').setup()
+  require('mini.splitjoin').setup()
+
   -- Load editing helpers only when a file is opened or editing begins.
   local group = vim.api.nvim_create_augroup('config-editing-on-demand', { clear = true })
   local helpers_ready = false

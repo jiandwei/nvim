@@ -1,0 +1,1538 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Quarto document metadata (local completion subset)",
+  "description": "Permissive completion schema for common Quarto document metadata. Not the complete official Quarto schema; custom and extension keys remain allowed.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Document title."
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "Document subtitle."
+    },
+    "author": {
+      "description": "Document authors.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/definitions/author"
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/definitions/author"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "affiliation": {
+      "description": "Author affiliation.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": true
+        },
+        {
+          "type": "array",
+          "items": {}
+        }
+      ]
+    },
+    "date": {
+      "description": "Publication date or a dynamic date value.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        }
+      ]
+    },
+    "date-format": {
+      "type": "string",
+      "description": "Date display format."
+    },
+    "abstract": {
+      "type": "string",
+      "description": "Document abstract."
+    },
+    "abstract-title": {
+      "type": "string",
+      "description": "Abstract heading."
+    },
+    "keywords": {
+      "description": "Document keywords.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "lang": {
+      "type": "string",
+      "description": "Document language code, such as en or zh-CN."
+    },
+    "language": {
+      "description": "Localized text overrides.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": true
+        }
+      ]
+    },
+    "license": {
+      "type": "string",
+      "description": "Document license."
+    },
+    "rights": {
+      "type": "string",
+      "description": "Copyright or rights statement."
+    },
+    "doi": {
+      "type": "string",
+      "description": "Document DOI."
+    },
+    "format": {
+      "description": "Output format(s) and format-specific options.",
+      "anyOf": [
+        {
+          "enum": [
+            "html",
+            "pdf",
+            "docx",
+            "typst",
+            "revealjs",
+            "beamer",
+            "pptx",
+            "odt",
+            "epub",
+            "gfm",
+            "md",
+            "latex",
+            "jats",
+            "ipynb"
+          ],
+          "description": "Common output formats."
+        },
+        {
+          "type": "object",
+          "description": "Format-specific settings.",
+          "properties": {
+            "html": {
+              "description": "Options for html output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    },
+                    {
+                      "$ref": "#/definitions/htmlFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "pdf": {
+              "description": "Options for pdf output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    },
+                    {
+                      "$ref": "#/definitions/pdfFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "docx": {
+              "description": "Options for docx output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "typst": {
+              "description": "Options for typst output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "revealjs": {
+              "description": "Options for revealjs output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    },
+                    {
+                      "$ref": "#/definitions/htmlFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "beamer": {
+              "description": "Options for beamer output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    },
+                    {
+                      "$ref": "#/definitions/pdfFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "pptx": {
+              "description": "Options for pptx output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "odt": {
+              "description": "Options for odt output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "epub": {
+              "description": "Options for epub output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "gfm": {
+              "description": "Options for gfm output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "md": {
+              "description": "Options for md output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "latex": {
+              "description": "Options for latex output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    },
+                    {
+                      "$ref": "#/definitions/pdfFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "jats": {
+              "description": "Options for jats output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    }
+                  ]
+                }
+              ]
+            },
+            "ipynb": {
+              "description": "Options for ipynb output.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "default"
+                  ],
+                  "description": "Use default options."
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/commonFormat"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "execute": {
+      "type": "object",
+      "description": "Default code execution options.",
+      "properties": {
+        "eval": {
+          "type": "boolean",
+          "description": "Evaluate code."
+        },
+        "echo": {
+          "type": "boolean",
+          "description": "Include source code in the rendered document."
+        },
+        "output": {
+          "description": "Include computation output.",
+          "enum": [
+            true,
+            false,
+            "asis"
+          ]
+        },
+        "warning": {
+          "type": "boolean",
+          "description": "Include execution warnings."
+        },
+        "error": {
+          "type": "boolean",
+          "description": "Include errors instead of stopping rendering."
+        },
+        "include": {
+          "type": "boolean",
+          "description": "Include the cell in the rendered output."
+        },
+        "cache": {
+          "description": "Cache computation results.",
+          "enum": [
+            true,
+            false,
+            "refresh"
+          ]
+        },
+        "freeze": {
+          "description": "Reuse computation results on project render.",
+          "enum": [
+            true,
+            false,
+            "auto"
+          ]
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Enable computation during rendering."
+        }
+      },
+      "additionalProperties": true
+    },
+    "engine": {
+      "enum": [
+        "knitr",
+        "jupyter",
+        "markdown"
+      ],
+      "description": "Execution engine."
+    },
+    "jupyter": {
+      "description": "Jupyter kernel name or configuration.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": true
+        }
+      ]
+    },
+    "knitr": {
+      "type": "object",
+      "description": "Knitr settings.",
+      "properties": {
+        "opts_chunk": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "opts_knit": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "params": {
+      "type": "object",
+      "description": "Document parameters.",
+      "additionalProperties": true
+    },
+    "crossref": {
+      "type": "object",
+      "description": "Cross-reference settings.",
+      "properties": {
+        "fig-title": {
+          "type": "string",
+          "description": "Figure title prefix."
+        },
+        "tbl-title": {
+          "type": "string",
+          "description": "Table title prefix."
+        },
+        "eq-prefix": {
+          "type": "string",
+          "description": "Equation reference prefix."
+        },
+        "sec-prefix": {
+          "type": "string",
+          "description": "Section reference prefix."
+        }
+      },
+      "additionalProperties": true
+    },
+    "metadata-files": {
+      "description": "Additional YAML metadata files.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "toc": {
+      "type": "boolean",
+      "description": "Include a table of contents."
+    },
+    "toc-depth": {
+      "type": "integer",
+      "description": "Depth of headings included in the table of contents."
+    },
+    "toc-title": {
+      "type": "string",
+      "description": "Title of the table of contents."
+    },
+    "number-sections": {
+      "type": "boolean",
+      "description": "Number section headings in the rendered document."
+    },
+    "number-depth": {
+      "type": "integer",
+      "description": "Maximum numbered heading depth."
+    },
+    "fig-cap-location": {
+      "enum": [
+        "top",
+        "bottom",
+        "margin"
+      ],
+      "description": "Figure caption placement."
+    },
+    "tbl-cap-location": {
+      "enum": [
+        "top",
+        "bottom",
+        "margin"
+      ],
+      "description": "Table caption placement."
+    },
+    "fig-width": {
+      "type": "number",
+      "description": "Default figure width in inches."
+    },
+    "fig-height": {
+      "type": "number",
+      "description": "Default figure height in inches."
+    },
+    "fig-dpi": {
+      "type": "integer",
+      "description": "Figure resolution in dots per inch."
+    },
+    "fig-format": {
+      "enum": [
+        "png",
+        "svg",
+        "pdf",
+        "jpeg",
+        "retina"
+      ],
+      "description": "Default figure file format."
+    },
+    "reference-location": {
+      "enum": [
+        "block",
+        "section",
+        "document",
+        "margin"
+      ],
+      "description": "Placement of footnotes and citations."
+    },
+    "cite-method": {
+      "enum": [
+        "citeproc",
+        "natbib",
+        "biblatex"
+      ],
+      "description": "Citation processing method."
+    },
+    "bibliography": {
+      "description": "Bibliography file or list of files.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "csl": {
+      "type": "string",
+      "description": "Citation Style Language file."
+    },
+    "link-citations": {
+      "type": "boolean",
+      "description": "Link citations to the bibliography."
+    },
+    "colorlinks": {
+      "type": "boolean",
+      "description": "Use colored links in PDF output."
+    },
+    "code-fold": {
+      "description": "Control code folding in HTML.",
+      "enum": [
+        true,
+        false,
+        "show"
+      ]
+    },
+    "code-summary": {
+      "type": "string",
+      "description": "Text displayed for folded code."
+    },
+    "code-tools": {
+      "description": "Show code tools.",
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "additionalProperties": true
+        }
+      ]
+    },
+    "code-copy": {
+      "description": "Enable copy-to-clipboard for code blocks.",
+      "enum": [
+        true,
+        false,
+        "hover"
+      ]
+    },
+    "highlight-style": {
+      "type": "string",
+      "description": "Syntax highlighting style."
+    },
+    "keep-md": {
+      "type": "boolean",
+      "description": "Keep intermediate Markdown."
+    },
+    "keep-tex": {
+      "type": "boolean",
+      "description": "Keep intermediate LaTeX."
+    },
+    "include-in-header": {
+      "description": "Files or text included in the output header.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "include-before-body": {
+      "description": "Files or text included before document content.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "include-after-body": {
+      "description": "Files or text included after document content.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "filters": {
+      "description": "Pandoc/Quarto filters.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "output-file": {
+      "type": "string",
+      "description": "Output file name."
+    },
+    "output-ext": {
+      "type": "string",
+      "description": "Output file extension."
+    },
+    "template": {
+      "type": "string",
+      "description": "Custom output template."
+    },
+    "documentclass": {
+      "type": "string",
+      "description": "LaTeX document class, such as article or scrartcl."
+    },
+    "classoption": {
+      "description": "LaTeX document-class options.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "pdf-engine": {
+      "enum": [
+        "lualatex",
+        "xelatex",
+        "pdflatex",
+        "tectonic",
+        "latexmk"
+      ],
+      "description": "Engine used to build a PDF."
+    },
+    "pdf-engine-opts": {
+      "description": "Additional PDF engine options.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "papersize": {
+      "type": "string",
+      "description": "Paper size, such as a4 or letter."
+    },
+    "fontsize": {
+      "type": "string",
+      "description": "Base font size, such as 11pt or 12pt."
+    },
+    "geometry": {
+      "description": "LaTeX page geometry options, such as margin=1in.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "mainfont": {
+      "type": "string",
+      "description": "Main text font."
+    },
+    "sansfont": {
+      "type": "string",
+      "description": "Sans-serif font."
+    },
+    "monofont": {
+      "type": "string",
+      "description": "Monospace font."
+    },
+    "mathfont": {
+      "type": "string",
+      "description": "Math font."
+    },
+    "CJKmainfont": {
+      "type": "string",
+      "description": "Main CJK font."
+    },
+    "linestretch": {
+      "type": "number",
+      "description": "Line spacing multiplier."
+    },
+    "indent": {
+      "type": "boolean",
+      "description": "Indent paragraphs."
+    },
+    "lof": {
+      "type": "boolean",
+      "description": "Include a list of figures."
+    },
+    "lot": {
+      "type": "boolean",
+      "description": "Include a list of tables."
+    },
+    "linkcolor": {
+      "type": "string",
+      "description": "Internal link color."
+    },
+    "urlcolor": {
+      "type": "string",
+      "description": "URL color."
+    },
+    "citecolor": {
+      "type": "string",
+      "description": "Citation link color."
+    },
+    "biblio-title": {
+      "type": "string",
+      "description": "Bibliography heading."
+    },
+    "biblio-style": {
+      "type": "string",
+      "description": "BibTeX bibliography style."
+    },
+    "biblatexoptions": {
+      "description": "Options passed to biblatex.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "natbiboptions": {
+      "description": "Options passed to natbib.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "theme": {
+      "description": "HTML theme or theme files.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "css": {
+      "description": "Custom CSS file(s).",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "embed-resources": {
+      "type": "boolean",
+      "description": "Embed resources in a standalone HTML file."
+    },
+    "self-contained-math": {
+      "type": "boolean",
+      "description": "Embed math rendering resources."
+    },
+    "page-layout": {
+      "enum": [
+        "article",
+        "full",
+        "custom"
+      ],
+      "description": "HTML page layout."
+    },
+    "toc-location": {
+      "enum": [
+        "left",
+        "right",
+        "body"
+      ],
+      "description": "Table of contents location."
+    },
+    "html-math-method": {
+      "enum": [
+        "mathjax",
+        "katex",
+        "mathml",
+        "webtex",
+        "gladtex"
+      ],
+      "description": "HTML math rendering method."
+    },
+    "anchor-sections": {
+      "type": "boolean",
+      "description": "Show section anchor links."
+    },
+    "smooth-scroll": {
+      "type": "boolean",
+      "description": "Enable smooth scrolling."
+    },
+    "df-print": {
+      "enum": [
+        "default",
+        "kable",
+        "tibble",
+        "paged"
+      ],
+      "description": "Data frame printing method."
+    }
+  },
+  "definitions": {
+    "commonFormat": {
+      "type": "object",
+      "description": "Common output options.",
+      "properties": {
+        "toc": {
+          "type": "boolean",
+          "description": "Include a table of contents."
+        },
+        "toc-depth": {
+          "type": "integer",
+          "description": "Depth of headings included in the table of contents."
+        },
+        "toc-title": {
+          "type": "string",
+          "description": "Title of the table of contents."
+        },
+        "number-sections": {
+          "type": "boolean",
+          "description": "Number section headings in the rendered document."
+        },
+        "number-depth": {
+          "type": "integer",
+          "description": "Maximum numbered heading depth."
+        },
+        "fig-cap-location": {
+          "enum": [
+            "top",
+            "bottom",
+            "margin"
+          ],
+          "description": "Figure caption placement."
+        },
+        "tbl-cap-location": {
+          "enum": [
+            "top",
+            "bottom",
+            "margin"
+          ],
+          "description": "Table caption placement."
+        },
+        "fig-width": {
+          "type": "number",
+          "description": "Default figure width in inches."
+        },
+        "fig-height": {
+          "type": "number",
+          "description": "Default figure height in inches."
+        },
+        "fig-dpi": {
+          "type": "integer",
+          "description": "Figure resolution in dots per inch."
+        },
+        "fig-format": {
+          "enum": [
+            "png",
+            "svg",
+            "pdf",
+            "jpeg",
+            "retina"
+          ],
+          "description": "Default figure file format."
+        },
+        "reference-location": {
+          "enum": [
+            "block",
+            "section",
+            "document",
+            "margin"
+          ],
+          "description": "Placement of footnotes and citations."
+        },
+        "cite-method": {
+          "enum": [
+            "citeproc",
+            "natbib",
+            "biblatex"
+          ],
+          "description": "Citation processing method."
+        },
+        "bibliography": {
+          "description": "Bibliography file or list of files.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "csl": {
+          "type": "string",
+          "description": "Citation Style Language file."
+        },
+        "link-citations": {
+          "type": "boolean",
+          "description": "Link citations to the bibliography."
+        },
+        "colorlinks": {
+          "type": "boolean",
+          "description": "Use colored links in PDF output."
+        },
+        "code-fold": {
+          "description": "Control code folding in HTML.",
+          "enum": [
+            true,
+            false,
+            "show"
+          ]
+        },
+        "code-summary": {
+          "type": "string",
+          "description": "Text displayed for folded code."
+        },
+        "code-tools": {
+          "description": "Show code tools.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "additionalProperties": true
+            }
+          ]
+        },
+        "code-copy": {
+          "description": "Enable copy-to-clipboard for code blocks.",
+          "enum": [
+            true,
+            false,
+            "hover"
+          ]
+        },
+        "highlight-style": {
+          "type": "string",
+          "description": "Syntax highlighting style."
+        },
+        "keep-md": {
+          "type": "boolean",
+          "description": "Keep intermediate Markdown."
+        },
+        "keep-tex": {
+          "type": "boolean",
+          "description": "Keep intermediate LaTeX."
+        },
+        "include-in-header": {
+          "description": "Files or text included in the output header.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "include-before-body": {
+          "description": "Files or text included before document content.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "include-after-body": {
+          "description": "Files or text included after document content.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "filters": {
+          "description": "Pandoc/Quarto filters.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "output-file": {
+          "type": "string",
+          "description": "Output file name."
+        },
+        "output-ext": {
+          "type": "string",
+          "description": "Output file extension."
+        },
+        "template": {
+          "type": "string",
+          "description": "Custom output template."
+        }
+      },
+      "additionalProperties": true
+    },
+    "pdfFormat": {
+      "type": "object",
+      "description": "PDF options.",
+      "properties": {
+        "documentclass": {
+          "type": "string",
+          "description": "LaTeX document class, such as article or scrartcl."
+        },
+        "classoption": {
+          "description": "LaTeX document-class options.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "pdf-engine": {
+          "enum": [
+            "lualatex",
+            "xelatex",
+            "pdflatex",
+            "tectonic",
+            "latexmk"
+          ],
+          "description": "Engine used to build a PDF."
+        },
+        "pdf-engine-opts": {
+          "description": "Additional PDF engine options.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "papersize": {
+          "type": "string",
+          "description": "Paper size, such as a4 or letter."
+        },
+        "fontsize": {
+          "type": "string",
+          "description": "Base font size, such as 11pt or 12pt."
+        },
+        "geometry": {
+          "description": "LaTeX page geometry options, such as margin=1in.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "mainfont": {
+          "type": "string",
+          "description": "Main text font."
+        },
+        "sansfont": {
+          "type": "string",
+          "description": "Sans-serif font."
+        },
+        "monofont": {
+          "type": "string",
+          "description": "Monospace font."
+        },
+        "mathfont": {
+          "type": "string",
+          "description": "Math font."
+        },
+        "CJKmainfont": {
+          "type": "string",
+          "description": "Main CJK font."
+        },
+        "linestretch": {
+          "type": "number",
+          "description": "Line spacing multiplier."
+        },
+        "indent": {
+          "type": "boolean",
+          "description": "Indent paragraphs."
+        },
+        "lof": {
+          "type": "boolean",
+          "description": "Include a list of figures."
+        },
+        "lot": {
+          "type": "boolean",
+          "description": "Include a list of tables."
+        },
+        "linkcolor": {
+          "type": "string",
+          "description": "Internal link color."
+        },
+        "urlcolor": {
+          "type": "string",
+          "description": "URL color."
+        },
+        "citecolor": {
+          "type": "string",
+          "description": "Citation link color."
+        },
+        "biblio-title": {
+          "type": "string",
+          "description": "Bibliography heading."
+        },
+        "biblio-style": {
+          "type": "string",
+          "description": "BibTeX bibliography style."
+        },
+        "biblatexoptions": {
+          "description": "Options passed to biblatex.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "natbiboptions": {
+          "description": "Options passed to natbib.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "htmlFormat": {
+      "type": "object",
+      "description": "HTML options.",
+      "properties": {
+        "theme": {
+          "description": "HTML theme or theme files.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "css": {
+          "description": "Custom CSS file(s).",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "embed-resources": {
+          "type": "boolean",
+          "description": "Embed resources in a standalone HTML file."
+        },
+        "self-contained-math": {
+          "type": "boolean",
+          "description": "Embed math rendering resources."
+        },
+        "page-layout": {
+          "enum": [
+            "article",
+            "full",
+            "custom"
+          ],
+          "description": "HTML page layout."
+        },
+        "toc-location": {
+          "enum": [
+            "left",
+            "right",
+            "body"
+          ],
+          "description": "Table of contents location."
+        },
+        "html-math-method": {
+          "enum": [
+            "mathjax",
+            "katex",
+            "mathml",
+            "webtex",
+            "gladtex"
+          ],
+          "description": "HTML math rendering method."
+        },
+        "anchor-sections": {
+          "type": "boolean",
+          "description": "Show section anchor links."
+        },
+        "smooth-scroll": {
+          "type": "boolean",
+          "description": "Enable smooth scrolling."
+        },
+        "df-print": {
+          "enum": [
+            "default",
+            "kable",
+            "tibble",
+            "paged"
+          ],
+          "description": "Data frame printing method."
+        }
+      },
+      "additionalProperties": true
+    },
+    "author": {
+      "type": "object",
+      "description": "Author details.",
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "description": "Structured author name.",
+              "properties": {
+                "given": {
+                  "type": "string",
+                  "description": "Given name."
+                },
+                "family": {
+                  "type": "string",
+                  "description": "Family name."
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        },
+        "orcid": {
+          "type": "string",
+          "description": "ORCID identifier."
+        },
+        "email": {
+          "type": "string",
+          "description": "Author email."
+        },
+        "url": {
+          "type": "string",
+          "description": "Author website."
+        },
+        "affiliations": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "additionalProperties": true
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "corresponding": {
+          "type": "boolean",
+          "description": "Mark corresponding author."
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

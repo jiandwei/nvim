@@ -303,12 +303,24 @@ do
     },
     yamlls = {
       cmd = { 'yaml-language-server', '--stdio' },
+      root_markers = { '_quarto.yml', '_quarto.yaml', '.git' },
+      workspace_required = false,
       settings = {
         yaml = {
           validate = true,
           completion = true,
           hover = true,
           schemaStore = { enable = true },
+          -- Otter uses <document>.qmd.otter.yml for front matter.
+          -- Keep the schemas local and permissive; unrelated YAML is unchanged.
+          schemas = {
+            [vim.uri_from_fname(vim.fn.stdpath('config') .. '/schemas/quarto.json')] = {
+              '**/*.qmd.otter.yml', '**/*.qmd.otter.yaml', '**/_metadata.yml', '**/_metadata.yaml',
+            },
+            [vim.uri_from_fname(vim.fn.stdpath('config') .. '/schemas/quarto-project.json')] = {
+              '**/_quarto.yml', '**/_quarto.yaml', '**/_quarto-*.yml', '**/_quarto-*.yaml',
+            },
+          },
         },
       },
     },
@@ -424,7 +436,7 @@ do
   local lsp_group = vim.api.nvim_create_augroup('config-lsp-on-demand', { clear = true })
   -- Prepare Quarto's embedded language servers before its ftplugin activates
   -- Otter, including when the first document is opened from the command line.
-  vim.api.nvim_create_autocmd('BufReadPre', {
+  vim.api.nvim_create_autocmd({ 'BufReadPre', 'BufNewFile' }, {
     group = lsp_group,
     pattern = '*.qmd',
     callback = function() enable_servers 'quarto' end,

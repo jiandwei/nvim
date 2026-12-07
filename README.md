@@ -23,3 +23,7 @@
 ## 使用
 
 Neovim 0.12+；首次启动使用原生 `vim.pack` 安装插件。检查环境：`:checkhealth config`、`:checkhealth vim.lsp`。
+
+## Quarto YAML 补全
+
+安装 `yaml-language-server` 并确保在 PATH 中。现有 Otter、yamlls 和 Blink.cmp 共用本地 JSON Schema：`schemas/quarto.json` 用于 .qmd 的 YAML 影子文件及 _metadata.yml，`schemas/quarto-project.json` 用于 _quarto.yml 与项目 profile。Schema 覆盖常见文档、PDF/HTML、引用、计算和项目选项，允许自定义扩展字段；不是 Quarto 官方完整规范。原有全局诊断关闭状态保持不变。普通 YAML 仍可使用 SchemaStore。打开 .qmd 后使用 `:checkhealth vim.lsp` 检查 yamlls 与 otter-ls；在 YAML 区域按 Ctrl+Space 请求补全。

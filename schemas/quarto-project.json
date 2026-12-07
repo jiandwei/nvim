@@ -1,0 +1,208 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Quarto project configuration (local completion subset)",
+  "description": "Common project settings and shared document metadata.",
+  "type": "object",
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "$ref": "quarto.json"
+    }
+  ],
+  "properties": {
+    "project": {
+      "type": "object",
+      "description": "Project settings.",
+      "properties": {
+        "type": {
+          "enum": [
+            "default",
+            "website",
+            "book",
+            "manuscript"
+          ],
+          "description": "Project type."
+        },
+        "output-dir": {
+          "type": "string",
+          "description": "Project output directory."
+        },
+        "render": {
+          "description": "Render target patterns.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "resources": {
+          "description": "Additional project resources.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "execute-dir": {
+          "enum": [
+            "file",
+            "project"
+          ],
+          "description": "Working directory for code execution."
+        },
+        "pre-render": {
+          "description": "Pre-render scripts.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "post-render": {
+          "description": "Post-render scripts.",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "preview": {
+          "type": "object",
+          "description": "Preview settings.",
+          "properties": {
+            "render-on-save": {
+              "type": "boolean",
+              "description": "Render changed files on save."
+            },
+            "watch-inputs": {
+              "type": "boolean",
+              "description": "Watch input files."
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "website": {
+      "type": "object",
+      "description": "Website settings.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Website title."
+        },
+        "site-url": {
+          "type": "string",
+          "description": "Public website URL."
+        },
+        "description": {
+          "type": "string",
+          "description": "Website description."
+        },
+        "navbar": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "sidebar": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": true
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "book": {
+      "type": "object",
+      "description": "Book settings.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Book title."
+        },
+        "author": {
+          "$ref": "quarto.json#/properties/author"
+        },
+        "chapters": {
+          "type": "array",
+          "items": {}
+        },
+        "appendices": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "additionalProperties": true
+    },
+    "manuscript": {
+      "type": "object",
+      "description": "Manuscript settings.",
+      "properties": {
+        "article": {
+          "type": "string",
+          "description": "Main article source file."
+        }
+      },
+      "additionalProperties": true
+    },
+    "profile": {
+      "type": "object",
+      "description": "Project profiles.",
+      "properties": {
+        "default": {
+          "description": "Default profile(s).",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "group": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

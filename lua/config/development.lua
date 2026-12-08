@@ -217,7 +217,7 @@ do
 
   ---@type table<string, vim.lsp.Config>
   local servers = {
-    ty = {},
+    pyrefly = {},
     -- Keep nvim-lspconfig's Cargo workspace detection and XDG-aware paths.
     rust_analyzer = {},
     arity = {
@@ -360,7 +360,7 @@ do
   -- Keep explicit executable names so an empty startup never scans PATH for
   -- every server or resolves every nvim-lspconfig definition.
   local executables = {
-    ty = 'ty',
+    pyrefly = 'pyrefly',
     rust_analyzer = 'rust-analyzer',
     arity = 'arity',
     marksman = 'marksman',
@@ -372,7 +372,7 @@ do
   }
 
   local by_filetype = {
-    python = { 'ty' },
+    python = { 'pyrefly' },
     rust = { 'rust_analyzer' },
     c = { 'clangd' },
     cpp = { 'clangd' },
@@ -389,7 +389,7 @@ do
     ['yaml.helm-values'] = { 'yamlls' },
     lua = { 'lua_ls' },
     -- Otter creates shadow buffers for these languages inside .qmd files.
-    quarto = { 'ty', 'arity', 'lua_ls', 'yamlls' },
+    quarto = { 'pyrefly', 'arity', 'lua_ls', 'yamlls' },
   }
 
   -- Ubuntu may ship versioned clangd binaries without an unversioned alias.

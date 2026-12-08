@@ -17,9 +17,7 @@ local function ensure_hover()
   local preview
 
   local function close_preview()
-    if preview and api.nvim_win_is_valid(preview) then
-      api.nvim_win_close(preview, true)
-    end
+    if preview and api.nvim_win_is_valid(preview) then api.nvim_win_close(preview, true) end
     preview = nil
   end
 
@@ -30,9 +28,7 @@ local function ensure_hover()
     source = nil
   end
 
-  local function normal_mode()
-    return api.nvim_get_mode().mode == 'n' and vim.fn.pumvisible() == 0
-  end
+  local function normal_mode() return api.nvim_get_mode().mode == 'n' and vim.fn.pumvisible() == 0 end
 
   local function target(kind)
     if not normal_mode() then return end
@@ -51,13 +47,11 @@ local function ensure_hover()
     end
     if row >= api.nvim_buf_line_count(buf) then return end
     local line = api.nvim_buf_get_lines(buf, row, row + 1, false)[1]
-    if not line or col >= #line or line:sub(col + 1, col + 1):match('%s') then return end
+    if not line or col >= #line or line:sub(col + 1, col + 1):match '%s' then return end
     return { win = win, buf = buf, row = row, col = col, line = line, tick = api.nvim_buf_get_changedtick(buf) }
   end
 
-  local function same_target(a, b)
-    return a and b and a.win == b.win and a.buf == b.buf and a.row == b.row and a.col == b.col and a.tick == b.tick
-  end
+  local function same_target(a, b) return a and b and a.win == b.win and a.buf == b.buf and a.row == b.row and a.col == b.col and a.tick == b.tick end
 
   local function request_hover(kind, id)
     if id ~= generation then return end
@@ -82,7 +76,7 @@ local function ensure_hover()
         if existing and api.nvim_win_is_valid(existing) then return end
 
         local lines = vim.lsp.util.convert_input_to_markdown_lines(result.contents)
-        if #lines == 0 or not table.concat(lines, '\n'):find('%S') then return end
+        if #lines == 0 or not table.concat(lines, '\n'):find '%S' then return end
         local ok, _, win = pcall(vim.lsp.util.open_floating_preview, lines, 'markdown', {
           relative = kind == 'mouse' and 'mouse' or 'cursor',
           border = 'rounded',
@@ -106,11 +100,13 @@ local function ensure_hover()
     local pos = target(kind)
     if not pos or #vim.lsp.get_clients { bufnr = pos.buf, method = 'textDocument/hover' } == 0 then return end
     local id = generation
-    timer:start(delay, 0, vim.schedule_wrap(function()
-      if id == generation and same_target(pos, target(kind)) then
-        request_hover(kind, id)
-      end
-    end))
+    timer:start(
+      delay,
+      0,
+      vim.schedule_wrap(function()
+        if id == generation and same_target(pos, target(kind)) then request_hover(kind, id) end
+      end)
+    )
   end
 
   vim.keymap.set('n', '<MouseMove>', function() arm 'mouse' end, { silent = true, desc = 'Automatic mouse documentation' })
@@ -210,14 +206,18 @@ do
       end
 
       if client and client:supports_method('textDocument/inlayHint', event.buf) then
-        map('<leader>th', function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf }, { bufnr = event.buf }) end, 'Toggle inlay hints')
+        map(
+          '<leader>th',
+          function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf }, { bufnr = event.buf }) end,
+          'Toggle inlay hints'
+        )
       end
     end,
   })
 
   ---@type table<string, vim.lsp.Config>
   local servers = {
-    ty = {},
+    pyrefly = {},
     -- Keep nvim-lspconfig's Cargo workspace detection and XDG-aware paths.
     rust_analyzer = {},
     arity = {
@@ -248,7 +248,7 @@ do
         -- mkdtemp creates a private directory atomically (mode 0700).
         -- Each Texlab workspace/client has its own auxiliary files, even
         -- when separate projects use identical document names.
-        local aux, err = vim.uv.fs_mkdtemp('/tmp/nvim-latex-XXXXXX')
+        local aux, err = vim.uv.fs_mkdtemp '/tmp/nvim-latex-XXXXXX'
         local build = config.settings.texlab.build
         if not aux then
           -- Never fall back to writing auxiliary files into the project.
@@ -262,13 +262,16 @@ do
         -- Preview the temporary PDF next to its SyncTeX data. The build
         -- wrapper copies only the successfully compiled PDF to the source directory.
         build.executable = 'sh'
-        build.args = { vim.fn.stdpath('config') .. '/scripts/latex-build.sh', aux, '%f' }
+        build.args = { vim.fn.stdpath 'config' .. '/scripts/latex-build.sh', aux, '%f' }
         if vim.fn.executable 'zathura' == 1 then
           config.settings.texlab.forwardSearch = {
             executable = 'zathura',
             args = {
-              '--synctex-editor-command', 'texlab inverse-search -i "%{input}" -l %{line}',
-              '--synctex-forward', '%l:1:%f', '%p',
+              '--synctex-editor-command',
+              'texlab inverse-search -i "%{input}" -l %{line}',
+              '--synctex-forward',
+              '%l:1:%f',
+              '%p',
             },
           }
           build.forwardSearchAfter = true
@@ -314,11 +317,17 @@ do
           -- Otter uses <document>.qmd.otter.yml for front matter.
           -- Keep the schemas local and permissive; unrelated YAML is unchanged.
           schemas = {
-            [vim.uri_from_fname(vim.fn.stdpath('config') .. '/schemas/quarto.json')] = {
-              '**/*.qmd.otter.yml', '**/*.qmd.otter.yaml', '**/_metadata.yml', '**/_metadata.yaml',
+            [vim.uri_from_fname(vim.fn.stdpath 'config' .. '/schemas/quarto.json')] = {
+              '**/*.qmd.otter.yml',
+              '**/*.qmd.otter.yaml',
+              '**/_metadata.yml',
+              '**/_metadata.yaml',
             },
-            [vim.uri_from_fname(vim.fn.stdpath('config') .. '/schemas/quarto-project.json')] = {
-              '**/_quarto.yml', '**/_quarto.yaml', '**/_quarto-*.yml', '**/_quarto-*.yaml',
+            [vim.uri_from_fname(vim.fn.stdpath 'config' .. '/schemas/quarto-project.json')] = {
+              '**/_quarto.yml',
+              '**/_quarto.yaml',
+              '**/_quarto-*.yml',
+              '**/_quarto-*.yaml',
             },
           },
         },
@@ -354,7 +363,6 @@ do
       },
     },
   }
-
 
   -- Resolve and enable only the servers needed by the current filetype.
   -- Keep explicit executable names so an empty startup never scans PATH for
@@ -398,7 +406,7 @@ do
     if name ~= 'clangd' then return end
     local best, version = nil, -1
     for _, path in ipairs(vim.fn.glob('/usr/bin/clangd-*', false, true)) do
-      local n = tonumber(path:match('/clangd%-(%d+)$'))
+      local n = tonumber(path:match '/clangd%-(%d+)$')
       if n and n > version and vim.fn.executable(path) == 1 then
         best, version = path, n
       end
@@ -419,9 +427,7 @@ do
           server = vim.deepcopy(server)
           server.cmd[1] = executable
         end
-        if name == 'texlab' then
-          server.settings.texlab.chktex.onOpenAndSave = vim.fn.executable 'chktex' == 1
-        end
+        if name == 'texlab' then server.settings.texlab.chktex.onOpenAndSave = vim.fn.executable 'chktex' == 1 end
         vim.lsp.config(name, server)
         ready[#ready + 1] = name
       end
@@ -430,7 +436,9 @@ do
     ensure_fidget()
     ensure_hover()
     vim.lsp.enable(ready)
-    for _, name in ipairs(ready) do configured[name] = true end
+    for _, name in ipairs(ready) do
+      configured[name] = true
+    end
   end
 
   local lsp_group = vim.api.nvim_create_augroup('config-lsp-on-demand', { clear = true })
@@ -571,9 +579,7 @@ do
       -- [0] applies only to this buffer in the window, not future buffers.
       local opts = vim.wo[win][0]
       if not opts.diff then
-        if method == 'expr' and opts.foldexpr ~= 'v:lua.vim.treesitter.foldexpr()' then
-          opts.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-        end
+        if method == 'expr' and opts.foldexpr ~= 'v:lua.vim.treesitter.foldexpr()' then opts.foldexpr = 'v:lua.vim.treesitter.foldexpr()' end
         if opts.foldmethod ~= method then opts.foldmethod = method end
         if opts.foldcolumn ~= 'auto:1' then opts.foldcolumn = 'auto:1' end
       end
@@ -582,9 +588,7 @@ do
 
   vim.api.nvim_create_autocmd('BufWinEnter', {
     group = vim.api.nvim_create_augroup('config-folding', { clear = true }),
-    callback = function(args)
-      configure_folds(args.buf, vim.treesitter.language.get_lang(vim.bo[args.buf].filetype))
-    end,
+    callback = function(args) configure_folds(args.buf, vim.treesitter.language.get_lang(vim.bo[args.buf].filetype)) end,
   })
 
   require('which-key').add { { '<leader>z', group = 'Folds' } }
@@ -601,9 +605,7 @@ do
     local started = pcall(vim.treesitter.start, buf, language)
     if not started then return false end
     local query_ok, query = pcall(vim.treesitter.query.get, language, 'indents')
-    if query_ok and query then
-      vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-    end
+    if query_ok and query then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
     -- Also refresh folds when an asynchronously installed parser becomes ready.
     configure_folds(buf, language)
     return true
@@ -620,7 +622,9 @@ do
     if #missing == 0 then return end
     treesitter().install(missing):await(function(err)
       vim.schedule(function()
-        for _, lang in ipairs(missing) do installing[lang] = nil end
+        for _, lang in ipairs(missing) do
+          installing[lang] = nil
+        end
         if err then
           vim.notify('Tree-sitter installation: ' .. tostring(err), vim.log.levels.WARN)
           return
@@ -630,15 +634,15 @@ do
           if vim.api.nvim_buf_is_loaded(buf) then
             local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
             if lang and vim.tbl_contains(missing, lang) then treesitter_try_attach(buf, lang) end
-            if vim.bo[buf].filetype == 'quarto'
-              and (vim.tbl_contains(missing, 'markdown') or vim.tbl_contains(missing, 'yaml')) then
+            if vim.bo[buf].filetype == 'quarto' and (vim.tbl_contains(missing, 'markdown') or vim.tbl_contains(missing, 'yaml')) then
               local active = false
-              for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
-                if vim.startswith(client.name, 'otter-ls') then active = true break end
+              for _, client in ipairs(vim.lsp.get_clients { bufnr = buf }) do
+                if vim.startswith(client.name, 'otter-ls') then
+                  active = true
+                  break
+                end
               end
-              if not active then
-                vim.api.nvim_buf_call(buf, function() pcall(require('quarto').activate) end)
-              end
+              if not active then vim.api.nvim_buf_call(buf, function() pcall(require('quarto').activate) end) end
             end
           end
         end
@@ -658,7 +662,9 @@ do
       if vim.tbl_contains(available, name) then missing[#missing + 1] = name end
     end
     if not attached then add(lang) end
-    for _, name in ipairs(related_parsers[ft] or related_parsers[lang] or {}) do add(name) end
+    for _, name in ipairs(related_parsers[ft] or related_parsers[lang] or {}) do
+      add(name)
+    end
     if #missing > 0 then install_missing(missing) end
   end
 
@@ -703,9 +709,7 @@ function M.setup_editing()
           local ok, fts = pcall(ft.from_pos_or_filetype)
           if ok then
             for _, lang in ipairs(fts) do
-              if vim.tbl_contains({ 'python', 'r', 'lua', 'yaml' }, lang) then
-                return { lang }
-              end
+              if vim.tbl_contains({ 'python', 'r', 'lua', 'yaml' }, lang) then return { lang } end
             end
           end
           return { 'quarto' }
@@ -725,7 +729,7 @@ function M.setup_editing()
     end, { silent = true, desc = 'Expand or jump snippet' })
     require('luasnip.loaders.from_vscode').lazy_load()
     require('luasnip.loaders.from_lua').lazy_load {
-      paths = { vim.fn.stdpath('config') .. '/lua/snippets' },
+      paths = { vim.fn.stdpath 'config' .. '/lua/snippets' },
     }
     helpers_ready = true
   end
@@ -757,9 +761,7 @@ function M.setup_editing()
     -- Bibliography and citation completion
     local global_files = {}
     local library = vim.fn.expand '~/Documents/references.bib'
-    if vim.fn.filereadable(library) == 1 then
-      global_files = { library }
-    end
+    if vim.fn.filereadable(library) == 1 then global_files = { library } end
 
     require('blink-cmp-bibtex').setup {
       filetypes = { 'quarto', 'markdown', 'rmd', 'tex', 'plaintex' },
@@ -800,12 +802,17 @@ function M.setup_editing()
     require('blink-cmp-bibtex').copy_to_local_bib(opts.args ~= '' and opts.args or nil)
   end, { nargs = '?', desc = 'Copy a BibTeX entry to the local bib file' })
 
-  vim.keymap.set('n', '<leader>sb', function()
-    require('config.ui').builtin.find_files {
-      find_command = { 'rg', '--files', '-g', '*.bib' },
-      prompt_title = 'Project bibliographies',
-    }
-  end, { desc = 'Find bibliography files' })
+  vim.keymap.set(
+    'n',
+    '<leader>sb',
+    function()
+      require('config.ui').builtin.find_files {
+        find_command = { 'rg', '--files', '-g', '*.bib' },
+        prompt_title = 'Project bibliographies',
+      }
+    end,
+    { desc = 'Find bibliography files' }
+  )
 
   -- Code completion
   require('blink.cmp').setup {
@@ -857,9 +864,7 @@ function M.setup_editing()
             ignore_root_slash = false,
             get_cwd = function(ctx)
               local name = vim.api.nvim_buf_get_name(ctx.bufnr)
-              if name == '' or vim.bo[ctx.bufnr].buftype ~= '' then
-                return vim.fn.getcwd()
-              end
+              if name == '' or vim.bo[ctx.bufnr].buftype ~= '' then return vim.fn.getcwd() end
               return vim.fs.dirname(name) or vim.fn.getcwd()
             end,
           },

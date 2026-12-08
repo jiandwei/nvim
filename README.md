@@ -4,11 +4,11 @@
 
 | 文件                         | 职责                                                              |
 | ---------------------------- | ----------------------------------------------------------------- |
-| `init.lua`                   | 基础选项、通用快捷键、vim.pack、构建钩子、自动重载、初始化顺序 |
+| `init.lua`                   | 基础选项、通用快捷键、vim.pack、构建钩子、自动重载、初始化顺序    |
 | `lua/config/ui.lua`          | 主题、启动页、状态栏、Telescope、Git 和导航                       |
-| `lua/config/development.lua` | LSP、Hover、格式化、Tree-sitter、补全、编辑辅助             |
+| `lua/config/development.lua` | LSP、Hover、格式化、Tree-sitter、补全、编辑辅助                   |
 | `lua/config/execution.lua`   | Ctrl+Enter / Ctrl+Shift+Enter、Iron、完整语句识别、每种语言的终端 |
-| `lua/config/writing.lua`     | Quarto、Otter、文档预览、Quarto 专用格式化                   |
+| `lua/config/writing.lua`     | Quarto、Otter、文档预览、Quarto 专用格式化                        |
 
 无需再在多个细碎模块之间查找同一功能。所有原有按需加载入口保留；外部语言工具仍由系统或项目环境安装。
 
@@ -28,10 +28,10 @@ Neovim 0.12+；首次启动使用原生 `vim.pack` 安装插件。检查环境�
 
 复用已安装的 `mini.nvim`，不增加插件：
 
-| 快捷键 | 功能 |
-| --- | --- |
-| `Alt+h/j/k/l` | 普通模式移动当前行或调整缩进；可视模式移动选区 |
-以上使用 mini.move 默认映射。终端需正确传递 Alt 键。
+| 快捷键                                               | 功能                                           |
+| ---------------------------------------------------- | ---------------------------------------------- |
+| `Alt+h/j/k/l`                                        | 普通模式移动当前行或调整缩进；可视模式移动选区 |
+| 以上使用 mini.move 默认映射。终端需正确传递 Alt 键。 |
 
 自动括号与引号配对由 `mini.pairs` 提供；通用 `vim.ui.select`（例如 LSP 代码操作）由按需初始化的 `mini.pick` 提供。Telescope 文件/内容搜索、Git、LSP、LuaSnip、Blink、Conform 和 Iron 保持原有配置。Mini 的配对规则和选择界面与原插件不完全相同；普通 Enter 仍由 Blink 优先用于补全，未接受补全时回退到编辑映射。
 
